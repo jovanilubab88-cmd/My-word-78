@@ -2481,6 +2481,20 @@ window.MWB_TRIAL_DAYS = 14;
           <button type="button" class="k5-big" id="k5-sw">🔌 Close the switch</button><p class="k5-fb" id="k5-ct">A circuit is a loop. Electricity can only flow when the loop is closed.</p></div>
         <div class="k5-card"><b>🌱 Grow a plant</b>
           <div class="k5-plantbox"><svg id="k5-plant" viewBox="0 0 120 140" aria-label="Plant"></svg><div><label class="k5-slide">☀️ Sunlight <input type="range" id="k5-sun" min="0" max="5" value="3"></label><label class="k5-slide">💧 Water <input type="range" id="k5-water" min="0" max="5" value="3"></label><p class="k5-fb" id="k5-pt"></p></div></div></div>
+        <div class="k5-card"><b>🧍 My amazing body</b><small class="k5-sub">Tap a body part to learn what it does.</small>
+          <div class="sc-body" id="k5-scbody"></div><p class="k5-fb mx-wdef" id="k5-scbodyt" aria-live="polite">Tap the brain, heart, lungs and more!</p></div>
+        <div class="k5-card"><div class="k5-row sp"><b>👃 My five senses</b><small id="k5-sc-sensen"></small></div><div id="k5-sc-sense"></div></div>
+        <div class="k5-card"><div class="k5-row sp"><b>🐛 Life cycles</b></div>
+          <div class="k5-row" id="k5-sccycpick" role="group" aria-label="Pick a life cycle"></div>
+          <div class="sc-slots" id="k5-sccycslots"></div><div class="sc-bank" id="k5-sccycbank"></div>
+          <p class="k5-fb mx-wdef" id="k5-sccyct" aria-live="polite"></p></div>
+        <div class="k5-card"><div class="k5-row sp"><b>🌍 Animal homes</b><small id="k5-sc-habn"></small></div><div id="k5-sc-hab"></div></div>
+        <div class="k5-card"><b>🌦️ The four seasons</b>
+          <div class="k5-row" id="k5-scseapick" role="group" aria-label="Pick a season"></div>
+          <div class="sc-scene" id="k5-scseascene"></div><p class="k5-fb" id="k5-scseat" aria-live="polite">Pick a season to see what it's like.</p></div>
+        <div class="k5-card"><div class="k5-row sp"><b>🧲 Magnetic or not?</b><small id="k5-sc-magn"></small></div><div id="k5-sc-mag"></div></div>
+        <div class="k5-card"><div class="k5-row sp"><b>👐 Push or pull?</b><small id="k5-sc-pushn"></small></div><div id="k5-sc-push"></div></div>
+        <div class="k5-card"><b>📖 Science words</b><div class="mx-words" id="k5-scwords"></div><p class="k5-fb mx-wdef" id="k5-scwdef" aria-live="polite">Tap a word to learn what it means.</p></div>
       </div>
       <!-- 🐻 Sparky -->
       <div class="k5-pane" data-pane="sparky" hidden>
@@ -38633,6 +38647,21 @@ function vtInit(){ if(!$("vt")) return; requestAnimationFrame(() => vtPlot()); i
 .mx-chips button,.mx-words button{font:inherit;font-weight:700;font-size:16px;padding:7px 12px;border-radius:999px;border:3px solid var(--line);background:var(--soft);color:inherit;cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .mx-words button[aria-pressed="true"],.mx-chips button[aria-pressed="true"]{background:#fde047;color:#1f2937}
 @media (prefers-reduced-motion:reduce){.mx-jar .gas{animation:none}.mx-obj{transition:none}}
+.mx-bins.many{gap:5px}.mx-bins.many .mx-bin{font-size:26px;padding:8px 2px}.mx-bins.many .mx-bin b{font-size:13px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.sc-body{position:relative;width:min(100%,300px);aspect-ratio:1/1;margin:0 auto}.sc-kid{position:absolute;inset:0;width:100%;height:100%}
+.sc-org{position:absolute;transform:translate(-50%,-50%);font-size:30px;line-height:1;width:50px;height:50px;border-radius:50%;border:3px solid var(--line);background:rgba(255,255,255,.92);cursor:pointer;box-shadow:0 3px 0 var(--line);display:grid;place-items:center;padding:0}
+.sc-org[aria-pressed="true"]{background:#fde047;transform:translate(-50%,-50%) scale(1.15)}
+.sc-slots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin:8px 0}.sc-arr{font-size:16px}
+.sc-slot{width:72px;height:72px;border:3px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;opacity:.7;font-size:20px;text-align:center}
+.sc-slot.done{border-style:solid;opacity:1;background:#bbf7d0}.sc-slot span{font-size:30px;line-height:1}.sc-slot b{font-size:11px}
+.sc-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sc-stage{font:inherit;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;border-radius:14px;border:3px solid var(--line);background:var(--soft);color:inherit;cursor:pointer;box-shadow:0 3px 0 var(--line);min-width:78px}
+.sc-stage span{font-size:30px;line-height:1}.sc-stage.ok{opacity:.35}.sc-stage.no{background:#fecaca}
+[data-sccyc][aria-pressed="true"],[data-scsea][aria-pressed="true"]{background:#fde047;color:#1f2937}
+.sc-scene{border:3px solid var(--line);border-radius:18px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .4s}
+.sc-big{font-size:58px;line-height:1}.sc-row{font-size:34px;letter-spacing:6px}
+.k5-sub{display:block;opacity:.75}
+@media (max-width:480px){.sc-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sc-slot{width:auto;height:66px}.sc-slot span{font-size:26px}.sc-arr{display:none}}
 .k5-card{border:3px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
 .k5-fb{margin:0;text-align:center;font-weight:700;min-height:1.3em}
 .k5-seg{display:flex;gap:4px;justify-content:center}.k5-seg.k5-wrap{flex-wrap:wrap}
@@ -38882,7 +38911,7 @@ const k5Speakable = t => String(t).replace(/\b(fff|hhh|lll|mmm|nnn|rrr|sss|vvv|z
 const k5Say = (t, pace) => { try { speak(k5Speakable(t), pace || 0.82, null, false, "kids"); } catch(e){} };
 const k5Shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function k5Tab(t){ k5.tab = t; document.querySelectorAll("[data-k5]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.k5 === t))); document.querySelectorAll(".k5-pane").forEach(p => p.hidden = p.dataset.pane !== t);
-  if(t === "trace") requestAnimationFrame(k5TraceDraw); if(t === "sci"){ k5WC(); k5Circ(); k5Plant(); } try { k5xTab(t); } catch(e){ console.warn("k5x", e); } }
+  if(t === "trace") requestAnimationFrame(k5TraceDraw); if(t === "sci"){ k5WC(); k5Circ(); k5Plant(); k5Sc2Init(); } try { k5xTab(t); } catch(e){ console.warn("k5x", e); } }
 // ---------- ✍️ tracing (it checks how much of the letter you covered) ----------
 function k5Letters(){ $("k5-letters").innerHTML = K5_ABC.map((a, i) => `<button type="button" data-l="${i}" style="--h:${i * 14}" aria-pressed="${i === k5.letter}" aria-label="Letter ${a[0]}">${k5.lower ? a[0].toLowerCase() : a[0]}</button>`).join("");
   $("k5-letters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { k5.letter = +b.dataset.l; k5.ink = []; k5Letters(); k5TraceDraw(); k5SayLetter(); }); }
@@ -40371,6 +40400,80 @@ function k5MxInit(){ if(mx.inited || !$("k5-mxsit")) return; mx.inited = true;
   document.querySelectorAll("[data-mxs]").forEach(b => b.onclick = () => mxSortPick(b)); document.querySelectorAll("[data-mxp]").forEach(b => b.onclick = () => mxPour(b.dataset.mxp));
   document.querySelectorAll("[data-mxr]").forEach(b => b.onclick = () => mxRevPick(b.dataset.mxr)); document.querySelectorAll("[data-mxf]").forEach(b => b.onclick = () => mxFloatPick(b.dataset.mxf));
   mxSortNew(); mxPour("solid", true); mxCycle(); mxRevNew(); mxFloatNew(); mxMixInit(); mxWordsInit(); }
+// ---------- 🔬 more science: body, senses, magnets, habitats, life cycles, seasons, push or pull, science words ----------
+const SC_BODY = [["brain", "🧠", 50, 9, "Brain", "Your brain is the boss of your body! It helps you think, remember, and move. It sends messages to every part of you."],
+  ["eyes", "👀", 50, 17, "Eyes", "Your eyes let you see colours, shapes and light. Blinking keeps them clean and wet."],
+  ["lungs", "🫁", 38, 36, "Lungs", "Your lungs fill up with air when you breathe in. They take oxygen from the air, which your body needs to live."],
+  ["heart", "🫀", 60, 38, "Heart", "Your heart is a strong muscle about the size of your fist. It pumps blood all around your body, day and night."],
+  ["stomach", "🍽️", 52, 52, "Stomach", "Your stomach mashes up your food with special juices, so your body can use it for energy."],
+  ["bones", "🦴", 30, 72, "Bones", "You have about 206 bones! They hold you up, help you move, and protect soft parts like your brain and heart."],
+  ["muscles", "💪", 76, 30, "Muscles", "Muscles pull on your bones to make you move. Exercise makes them stronger!"],
+  ["skin", "🖐️", 78, 60, "Skin", "Skin is your body's biggest part. It keeps germs out and lets you feel hot, cold and soft things."]];
+const SC_SENSE = [["🌹", "a rose", "smell", "You smell a rose with your nose."], ["🔔", "a ringing bell", "hear", "You hear a bell with your ears."], ["🍋", "a sour lemon", "taste", "You taste a sour lemon with your tongue."], ["🌈", "a rainbow", "see", "You see a rainbow with your eyes."],
+  ["🧸", "a soft teddy", "touch", "You feel a soft teddy with your skin, by touching it."], ["🍪", "a warm cookie", "smell", "Mmm! You smell yummy cookies with your nose."], ["🎵", "music", "hear", "You hear music with your ears."], ["🍦", "ice cream", "taste", "You taste sweet ice cream with your tongue."],
+  ["⭐", "the stars at night", "see", "You see the stars with your eyes."], ["🧊", "a cold ice cube", "touch", "You feel how cold ice is with your skin."], ["🐶", "a dog barking", "hear", "You hear a dog bark with your ears."], ["🌵", "a prickly cactus", "touch", "Ouch! You feel a prickly cactus with your skin. Be careful!"]];
+const SC_MAG = [["📎", "a paper clip", "yes", "A paper clip is made of steel, so a magnet pulls it."], ["🔩", "an iron nail", "yes", "Iron is magnetic! The magnet grabs the nail."], ["🪵", "a wooden block", "no", "Wood is not magnetic."], ["🧸", "a teddy bear", "no", "Cloth and stuffing are not magnetic."],
+  ["✂️", "steel scissors", "yes", "Steel scissors are magnetic."], ["🥤", "a plastic cup", "no", "Plastic is not magnetic."], ["🥫", "a soup can", "yes", "Most soup cans are made of steel, so they stick to a magnet."], ["🧽", "a sponge", "no", "A sponge is not magnetic."],
+  ["🔮", "a glass marble", "no", "Glass is not magnetic."], ["🧷", "a safety pin", "yes", "A safety pin is steel, so the magnet pulls it."], ["🍌", "a banana", "no", "Food is not magnetic!"], ["🔑", "a steel key", "yes", "A steel key sticks to a magnet."]];
+const SC_HAB = [["🐪", "a camel", "desert", "Camels live in the hot, dry desert. They can go a long time without drinking."], ["🐋", "a whale", "ocean", "Whales live in the ocean. They come up to the top to breathe air."], ["🐻‍❄️", "a polar bear", "arctic", "Polar bears live in the icy Arctic. Thick fur keeps them warm."],
+  ["🐒", "a monkey", "rainforest", "Monkeys swing through the trees of the warm, wet rainforest."], ["🦌", "a deer", "forest", "Deer live in forests and eat leaves, grass and plants."], ["🐧", "a penguin", "arctic", "Penguins live where it is very cold. Most live near the South Pole."],
+  ["🦂", "a scorpion", "desert", "Scorpions hide from the hot desert sun under rocks."], ["🐙", "an octopus", "ocean", "An octopus lives in the ocean and has eight arms."], ["🦜", "a parrot", "rainforest", "Bright parrots live high in rainforest trees."], ["🦉", "an owl", "forest", "Owls live in forests and hunt at night."], ["🦈", "a shark", "ocean", "Sharks swim in the ocean."], ["🦎", "a lizard", "desert", "Many lizards love the warm desert sun."]];
+const SC_PUSH = [["🚪", "closing a door", "push", "You push a door to close it."], ["🛒", "a shopping cart", "push", "You push a shopping cart to move it forward."], ["🧲", "a magnet grabbing a paper clip", "pull", "A magnet pulls things made of iron and steel toward it."],
+  ["⚽", "kicking a ball", "push", "A kick is a push! It makes the ball move away from you."], ["🪢", "tug of war", "pull", "In tug of war, everyone pulls the rope."], ["🧦", "putting on socks", "pull", "You pull your socks up onto your feet."],
+  ["🛝", "a swing", "push", "Someone pushes the swing to make it go higher."], ["🪣", "lifting a bucket from a well", "pull", "You pull the rope to lift the bucket."], ["🐕", "a dog on a leash", "pull", "The dog pulls on its leash!"], ["🔘", "pressing a button", "push", "You push a button to press it."]];
+const SC_CYCLES = {butterfly: ["🦋 Butterfly", [["🥚", "Egg", "A butterfly lays a tiny egg on a leaf."], ["🐛", "Caterpillar", "A hungry caterpillar hatches and eats lots of leaves."], ["🫘", "Chrysalis", "The caterpillar makes a hard case called a chrysalis and changes inside."], ["🦋", "Butterfly", "A beautiful butterfly comes out and flies away!"]]],
+  frog: ["🐸 Frog", [["🫧", "Eggs", "A frog lays jelly-like eggs in the water."], ["🐟", "Tadpole", "A tadpole hatches. It swims with a tail and breathes with gills, like a fish."], ["🦎", "Froglet", "The tadpole grows legs and its tail gets shorter."], ["🐸", "Frog", "Now it is a frog! It can hop on land and swim."]]],
+  chicken: ["🐔 Chicken", [["🥚", "Egg", "A hen lays an egg and keeps it warm."], ["🐣", "Hatching", "After about three weeks, the chick pecks its way out."], ["🐥", "Chick", "A fluffy chick grows bigger every day."], ["🐔", "Chicken", "The chick grows into an adult chicken."]]],
+  plant: ["🌻 Plant", [["🫘", "Seed", "A plant starts as a seed in the soil."], ["🌱", "Sprout", "With water and warmth, the seed sprouts roots and a tiny shoot."], ["🪴", "Young plant", "The plant grows leaves that use sunlight to make food."], ["🌻", "Flower", "The plant makes flowers, and the flowers make new seeds!"]]]};
+const SC_SEASONS = {spring: ["🌸", "Spring", "#dcfce7", "🌷🐣🌧️", "Spring is warm and rainy. Flowers bloom, baby animals are born, and trees grow new leaves.", "☂️ a raincoat and boots"],
+  summer: ["☀️", "Summer", "#fef9c3", "🌻🏖️🍉", "Summer is the hottest season. The days are long, and it's great for swimming and playing outside.", "🧢 a sun hat, shorts and sunscreen"],
+  fall: ["🍂", "Fall", "#ffedd5", "🍁🎃🍎", "In fall, or autumn, leaves change colour and fall off the trees. It gets cooler, and some birds fly south.", "🧥 a sweater or a light jacket"],
+  winter: ["❄️", "Winter", "#e0f2fe", "⛄🧣🦌", "Winter is the coldest season. It can snow, the days are short, and some animals sleep all winter long.", "🧤 a warm coat, hat, mittens and boots"]};
+const SC_WORDS = [["Science", "Science is how we learn about the world by asking questions, watching closely and testing ideas."], ["Experiment", "An experiment is a test you do to find out if your idea is right."], ["Predict", "To predict means to make a smart guess about what will happen."],
+  ["Observe", "To observe means to watch something carefully using your senses."], ["Habitat", "A habitat is the home where a plant or animal lives and finds food, water and shelter."], ["Life cycle", "A life cycle is all the stages a living thing goes through as it grows up."],
+  ["Force", "A force is a push or a pull. Forces make things move, stop or change direction."], ["Magnet", "A magnet pulls things made of iron or steel toward it."], ["Senses", "Your five senses are sight, hearing, smell, taste and touch."],
+  ["Oxygen", "Oxygen is a gas in the air. People, animals and plants need it to live."], ["Energy", "Energy makes things move, grow, light up and get warm. Food gives you energy!"], ["Season", "A season is a part of the year with its own kind of weather: spring, summer, fall and winter."]];
+const sc2 = {inited: false, sorts: {}, cyc: "butterfly", seq: [], body: ""};
+// one sorting game, used for senses, magnets, habitats and push or pull
+function scSorter(key, items, bins, line){ const S = sc2.sorts[key] = {items, bins, line, cur: null, n: 0, lock: false};
+  const box = $(`k5-sc-${key}`); box.innerHTML = `<div class="mx-item" data-scit></div><div class="mx-bins${bins.length > 3 ? " many" : ""}" style="grid-template-columns:repeat(${bins.length},minmax(0,1fr))" role="group" aria-label="Sort it">${bins.map(([k, e, n]) => `<button type="button" class="mx-bin" data-scb="${k}">${e}<b>${n}</b></button>`).join("")}</div><p class="k5-fb" data-scfb aria-live="polite"></p>`;
+  box.querySelectorAll("[data-scb]").forEach(b => b.onclick = () => scSortPick(key, b)); scSortNew(key); }
+function scSortNew(key){ const S = sc2.sorts[key], box = $(`k5-sc-${key}`); S.cur = mxPick(S.items, S.cur); S.lock = false;
+  box.querySelector("[data-scit]").innerHTML = `<span class="e">${S.cur[0]}</span><b>${esc(S.cur[1])}</b>`; box.querySelector("[data-scfb]").textContent = S.line; box.querySelectorAll("[data-scb]").forEach(b => b.classList.remove("ok", "no")); }
+function scSortPick(key, b){ const S = sc2.sorts[key]; if(!S || !S.cur || S.lock) return; const ok = b.dataset.scb === S.cur[2], box = $(`k5-sc-${key}`);
+  b.classList.add(ok ? "ok" : "no"); box.querySelector("[data-scfb]").textContent = (ok ? "🎉 Yes! " : "Not quite. ") + S.cur[3]; k5Say((ok ? "Yes! " : "Not quite. ") + S.cur[3]);
+  if(ok){ S.lock = true; S.n++; const c = $(`k5-sc-${key}n`); if(c) c.textContent = `✅ ${S.n}`; k5Win(5, box.querySelector("[data-scit]")); setTimeout(() => scSortNew(key), 2600); } }
+function scBody(){ $("k5-scbody").innerHTML = `<svg viewBox="0 0 100 100" class="sc-kid" aria-hidden="true"><circle cx="50" cy="13" r="10" fill="#fcd9b6" stroke="#1e293b" stroke-width="1.6"/><path d="M36 26 Q50 22 64 26 L68 62 Q50 66 32 62 Z" fill="#93c5fd" stroke="#1e293b" stroke-width="1.6"/><path d="M36 28 L22 52 M64 28 L78 52" stroke="#fcd9b6" stroke-width="7" stroke-linecap="round"/><path d="M40 62 L38 92 M60 62 L62 92" stroke="#1e3a8a" stroke-width="8" stroke-linecap="round"/></svg>` +
+    SC_BODY.map(([k, e, x, y]) => `<button type="button" class="sc-org" data-scorg="${k}" style="left:${x}%;top:${y}%" aria-label="${k}">${e}</button>`).join("");
+  $("k5-scbody").querySelectorAll("[data-scorg]").forEach(b => b.onclick = () => { const o = SC_BODY.find(x => x[0] === b.dataset.scorg); $("k5-scbody").querySelectorAll("[data-scorg]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); $("k5-scbodyt").textContent = `${o[1]} ${o[4]}: ${o[5]}`; k5Say(`${o[4]}. ${o[5]}`); }); }
+function scCycle(kind){ sc2.cyc = kind; const [name, st] = SC_CYCLES[kind]; sc2.seq = []; sc2.order = st.map((_, i) => i).sort(() => Math.random() - .5);
+  document.querySelectorAll("[data-sccyc]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sccyc === kind)));
+  $("k5-sccycslots").innerHTML = st.map((_, i) => `<div class="sc-slot" data-scslot="${i}">${i + 1}</div>`).join('<span class="sc-arr">➡️</span>');
+  $("k5-sccycbank").innerHTML = sc2.order.map(i => `<button type="button" class="sc-stage" data-scst="${i}"><span>${st[i][0]}</span>${st[i][1]}</button>`).join("");
+  $("k5-sccyct").textContent = `Put the ${name.split(" ")[1].toLowerCase()}'s life cycle in order. What comes first?`;
+  $("k5-sccycbank").querySelectorAll("[data-scst]").forEach(b => b.onclick = () => scCyclePick(+b.dataset.scst, b)); }
+function scCyclePick(i, btn){ const [name, st] = SC_CYCLES[sc2.cyc], want = sc2.seq.length;
+  if(i !== want){ btn.classList.add("no"); setTimeout(() => btn.classList.remove("no"), 500); $("k5-sccyct").textContent = `Hmm, not yet. What comes after ${want ? st[want - 1][1].toLowerCase() : "the start"}?`; k5Say("Not yet. Try another one."); return; }
+  sc2.seq.push(i); btn.disabled = true; btn.classList.add("ok"); const slot = $("k5-sccycslots").querySelector(`[data-scslot="${i}"]`); slot.innerHTML = `<span>${st[i][0]}</span><b>${st[i][1]}</b>`; slot.classList.add("done");
+  $("k5-sccyct").textContent = `${st[i][0]} ${st[i][1]}: ${st[i][2]}`; k5Say(`${st[i][1]}. ${st[i][2]}`);
+  if(sc2.seq.length === st.length){ k5Win(10, $("k5-sccycslots")); setTimeout(() => { $("k5-sccyct").textContent = `🎉 You did it! That's the ${name.split(" ")[1].toLowerCase()}'s life cycle. Pick another one!`; }, 2400); } }
+function scSeason(k){ const s = SC_SEASONS[k]; document.querySelectorAll("[data-scsea]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scsea === k)));
+  const sc = $("k5-scseascene"); sc.style.background = s[2]; sc.innerHTML = `<span class="sc-big">${s[0]}</span><span class="sc-row">${s[3]}</span>`;
+  $("k5-scseat").innerHTML = `<b>${s[1]}:</b> ${esc(s[4])}<br><b>What to wear:</b> ${esc(s[5])}`; k5Say(`${s[1]}. ${s[4]} Wear ${s[5].replace(/^\S+\s/, "")}.`); }
+function scWords(){ $("k5-scwords").innerHTML = SC_WORDS.map((w, i) => `<button type="button" data-scw="${i}">${w[0]}</button>`).join("");
+  $("k5-scwords").querySelectorAll("[data-scw]").forEach(b => b.onclick = () => { const w = SC_WORDS[+b.dataset.scw]; $("k5-scwords").querySelectorAll("[data-scw]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); $("k5-scwdef").textContent = `${w[0]}: ${w[1]}`; k5Say(`${w[0]}. ${w[1]}`); }); }
+function k5Sc2Init(){ if(sc2.inited || !$("k5-scbody")) return; sc2.inited = true;
+  scBody();
+  scSorter("sense", SC_SENSE, [["see", "👀", "See"], ["hear", "👂", "Hear"], ["smell", "👃", "Smell"], ["taste", "👅", "Taste"], ["touch", "🖐️", "Touch"]], "Which sense do you use?");
+  scSorter("mag", SC_MAG, [["yes", "🧲", "Magnetic"], ["no", "🚫", "Not magnetic"]], "Will the magnet pull it?");
+  scSorter("hab", SC_HAB, [["desert", "🏜️", "Desert"], ["ocean", "🌊", "Ocean"], ["arctic", "🧊", "Ice & snow"], ["rainforest", "🌴", "Rainforest"], ["forest", "🌲", "Forest"]], "Where does it live?");
+  scSorter("push", SC_PUSH, [["push", "👐", "Push"], ["pull", "🪢", "Pull"]], "Is it a push or a pull?");
+  $("k5-sccycpick").innerHTML = Object.entries(SC_CYCLES).map(([k, v]) => `<button type="button" class="k5-btn alt" data-sccyc="${k}">${v[0]}</button>`).join("");
+  $("k5-sccycpick").querySelectorAll("[data-sccyc]").forEach(b => b.onclick = () => scCycle(b.dataset.sccyc)); scCycle("butterfly");
+  $("k5-scseapick").innerHTML = Object.entries(SC_SEASONS).map(([k, v]) => `<button type="button" class="k5-btn alt" data-scsea="${k}">${v[0]} ${v[1]}</button>`).join("");
+  $("k5-scseapick").querySelectorAll("[data-scsea]").forEach(b => b.onclick = () => scSeason(b.dataset.scsea));
+  const s = SC_SEASONS.spring, sc = $("k5-scseascene"); sc.style.background = s[2]; sc.innerHTML = `<span class="sc-big">🌍</span><span class="sc-row">🌸☀️🍂❄️</span>`;
+  scWords(); }
 function k5MatterStart(){ k5MatterParts(); k5MatterUpdate(true); if(!k5.mraf) k5.mraf = requestAnimationFrame(k5MatterFrame); }
 function k5MatterUpdate(quiet){ const T = k5.T, st = k5MState(T), name = {solid: "🧊 Solid (ice)", liquid: "💧 Liquid (water)", gas: "♨️ Gas (steam)"}[st];
   $("k5-temp").value = T; $("k5-tn").textContent = `${T}°C`; $("k5-mstate").textContent = name; $("k5-mer").style.height = Math.max(4, (T + 20) / 140 * 100) + "%";
