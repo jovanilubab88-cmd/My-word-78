@@ -35030,7 +35030,7 @@ async function srPdfLoad(P){ if(P.page) return P.page;
 function srPdfSyncCh(pg){ const B = SR.book; if(!B || B.kind !== "pdf" || !B.whole) return; if(pg == null) pg = srCurPage(); const k = B.chapters.findIndex(c => pg >= c.s && pg < c.e); if(k >= 0 && k !== B.ch){ B.ch = k; srBookBar(); } }
 const SR_MOBILE = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function srPdfFree(P){ if(!P.drawn) return; P.drawn = false; try { if(P.task) P.task.cancel(); } catch(e){} const cv = P.div.querySelector("canvas"); if(cv){ cv.width = 0; cv.height = 0; }
-  if(SR_MOBILE && P.tl && !P.div.querySelector(".sr-tl mark, .sr-tl .on")){ P.tl = false; P.tlp = null; const tl = P.div.querySelector(".sr-tl"); if(tl) tl.textContent = ""; } }
+  if(SR_MOBILE && P.tl && !P.div.querySelector(".sr-tl mark, .sr-tl .on")){ P.tl = false; P.tlp = null; const tl = P.div.querySelector(".sr-tl"); if(tl) tl.textContent = ""; if(SR.book && SR.book.flows) SR.book.flows.delete(P.i); } }
 async function srPdfDraw(P){
   if(P.drawn) return; P.drawn = true; try { await srPdfLoad(P); } catch(e){ P.drawn = false; return; } if(!P.drawn) return; const cv = P.div.querySelector("canvas"), maxPx = SR_MOBILE ? 2.2e6 : 6e6;
   let dpr = Math.min(window.devicePixelRatio || 1, SR_MOBILE ? 1.5 : 2); const area = P.vp.width * P.vp.height; if(area * dpr * dpr > maxPx) dpr = Math.max(0.6, Math.sqrt(maxPx / area));
@@ -35278,7 +35278,7 @@ function srHiDraw(F, a, b, cls, keep){
 }
 function srHiScroll(F, rect){ if(!rect) return; const body = $("sr-bookbody"), br = body.getBoundingClientRect(), off = F.isPdf ? 0 : (SR.book.frame ? SR.book.frame.getBoundingClientRect().top : 0), top = rect.top + off;
   if(top < br.top + 40 || top > br.bottom - 80) body.scrollTo({top: body.scrollTop + (top - br.top) - body.clientHeight * 0.3, behavior: "smooth"}); }
-async function srPdfFlow(B, P){ if(B.flows.has(P.i)) return B.flows.get(P.i); await srPdfText(P); const F = srFlowBuild(P.div.querySelector(".sr-tl"), document, true); F.page = P.i; B.flows.set(P.i, F); return F; }
+async function srPdfFlow(B, P){ const F0 = B.flows.get(P.i); if(F0 && (!F0.segs.length || F0.segs[0].node.isConnected)) return F0; B.flows.delete(P.i); await srPdfText(P); const F = srFlowBuild(P.div.querySelector(".sr-tl"), document, true); F.page = P.i; B.flows.set(P.i, F); return F; }
 async function srFlowNextOf(F){ const B = SR.book; if(!B) return null;
   if(B.kind === "pdf" && B.whole){ let k = F.page + 1;
     while(k < B.n){ const P = B.pages[k]; if(P){ srPdfDraw(P); const nf = await srPdfFlow(B, P); if(nf.S.trim()){ srPdfSyncCh(k); return nf; } } k++; } return null; }
@@ -35290,9 +35290,15 @@ function srFrameFlow(B){ if(!B.flows.has("f")){ const F = srFlowBuild(B.doc.body
 function srCaret(doc, x, y){ if(doc.caretRangeFromPoint){ const r = doc.caretRangeFromPoint(x, y); return r ? {node: r.startContainer, off: r.startOffset} : null; } if(doc.caretPositionFromPoint){ const p = doc.caretPositionFromPoint(x, y); return p ? {node: p.offsetNode, off: p.offset} : null; } return null; }
 async function srBookTap(e, doc){
   if(!$("sr-tapread").checked) return; const sel = doc.getSelection ? doc.getSelection() : null; if(sel && String(sel).trim()) return; if(e.target.closest && e.target.closest("[data-go],a")) return;
-  const B = SR.book; if(!B) return; const c = srCaret(doc, e.clientX, e.clientY); if(!c || c.node.nodeType !== 3) return; let F;
-  if(B.kind === "pdf"){ const pg = c.node.parentElement.closest(".sr-page"); if(!pg) return; const P = B.pages.find(p => p.div === pg); F = await srPdfFlow(B, P); } else F = srFrameFlow(B);
-  const seg = F.map.get(c.node); if(!seg) return; let g = seg.gs + c.off; while(g > 0 && /[\w’'-]/.test(F.S[g - 1])) g--; while(g < F.S.length && /\s/.test(F.S[g])) g++;
+  const B = SR.book; if(!B) return; const x = e.clientX, y = e.clientY; let c = srCaret(doc, x, y); if(c && c.node.nodeType !== 3) c = null; let F;
+  if(B.kind === "pdf"){ // the tap may land on the picture of the page before its words are ready (after scrolling back): get them, then find the nearest word
+    const pg = (c && c.node.parentElement.closest(".sr-page")) || (e.target.closest && e.target.closest(".sr-page")); if(!pg) return; const P = B.pages.find(p => p.div === pg); if(!P) return;
+    srPdfDraw(P); F = await srPdfFlow(B, P); if(!c || !F.map.get(c.node)){ c = srCaret(doc, x, y); if(c && (c.node.nodeType !== 3 || !F.map.get(c.node))) c = null; } }
+  else { F = srFrameFlow(B); if(c && !F.map.get(c.node)){ B.flows.delete("f"); F = srFrameFlow(B); } }
+  if(!F || !F.segs.length) return;
+  let seg = c && F.map.get(c.node), off = c ? c.off : 0;
+  if(!seg){ let best = null, bd = 1e9; for(const s of F.segs){ const el = s.node.parentElement; if(!el) continue; const r = el.getBoundingClientRect(); if(!r.width && !r.height) continue; const dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0, dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0, dd = dy * 3 + dx; if(dd < bd){ bd = dd; best = s; } } if(!best || bd > 400) return; seg = best; off = 0; }
+  let g = seg.gs + off; while(g > 0 && /[\w’'-]/.test(F.S[g - 1])) g--; while(g < F.S.length && /\s/.test(F.S[g])) g++;
   srFlowSpeak(F, g);
 }
 async function srBookStartVisible(){ const B = SR.book, body = $("sr-bookbody"), br = body.getBoundingClientRect(); let F;
