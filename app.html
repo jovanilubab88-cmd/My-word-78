@@ -607,7 +607,7 @@ body.spelling.own-kb .answer-row #sp-check{display:none}
 /* math practice uses the whole width on tablets and computers: problem on the left, number pad on the right */
 @media (min-width:760px){
   #view-math .mp-modes,#view-math .mp-opts,#view-math .mp-card,#view-math .rmfc,#view-math .mp-ask-box,#view-math .mp-tip,#view-math .mp-scratch:not(.docked){max-width:none}
-  #view-math .mp-modes{grid-template-columns:repeat(4,1fr)}
+  #view-math .mp-modes{grid-template-columns:repeat(5,1fr)}
   #view-math .mp-card{padding:16px 22px 20px}
   #view-math .mp-steps,#view-math .mp-tutor{max-width:640px}
   #view-math .rmfc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:720px;margin-left:auto;margin-right:auto}
@@ -676,6 +676,49 @@ body.spelling.own-kb .answer-row #sp-check{display:none}
 .mp-prog-kinds{display:flex;flex-direction:column;gap:6px;margin-top:14px}.mp-prog-kind{background:var(--soft);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column}.mp-prog-kind span{font-size:13px;color:var(--muted)}
 .mp-prog-list{margin-top:10px}.mp-prog-list summary{cursor:pointer;font-weight:700}.mp-prog-list table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;display:block;overflow-x:auto}.mp-prog-list td,.mp-prog-list th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .mp-dots.many span{width:8px;height:8px}
+.ln{max-width:760px;margin:0 auto}
+.ln-head h3{margin:0 0 4px;font-size:22px}.ln-head p{margin:0 0 10px;color:var(--muted)}
+.ln-topics{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ln-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.ln-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border:3px solid var(--line);border-radius:16px;background:var(--paper);font-family:"Fredoka",sans-serif;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--line);color:inherit}
+.ln-card small{font-size:12px;font-weight:500;color:var(--muted);font-family:inherit}.ln-card:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.ln-own{margin:12px 0 6px}.ln-own label{font-weight:700;display:block;margin-bottom:4px}.ln-own>div{display:flex;gap:6px}.ln-own input{flex:1;min-width:0;font-size:20px;padding:8px 12px;border:3px solid var(--line);border-radius:14px;background:var(--paper);color:inherit}
+.ln-err{color:#c2410c;font-weight:600;margin:6px 0 0}
+.ln-stage{margin-top:10px;scroll-margin-top:70px}
+.ln-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.ln-title{font-family:"Fredoka",sans-serif;font-size:22px}
+.ln-mpm .mpm-box{min-height:190px}
+.ln-nav{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px;max-width:520px;margin-inline:auto}
+.ln-btn{font-family:"Fredoka",sans-serif;font-size:20px;font-weight:700;padding:12px 10px;border-radius:16px;border:3px solid var(--line);cursor:pointer;box-shadow:0 4px 0 var(--line);background:var(--paper);color:inherit}
+.ln-next{background:var(--grass);color:#fff}.ln-btn:disabled{opacity:.45;cursor:default}.ln-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.ln-snd{display:flex;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ln-blocks.no-h{grid-template-columns:1fr 1fr;max-width:380px}.ln-blocks.no-h .ln-bin[data-b="h"]{display:none}
+.mpm-dots i.now{transform:scale(1.35)}
+.ln-fast *,.ln-fast{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
+.ln-quiz{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}
+.ln-opt{min-width:84px;padding:10px 16px;font-size:22px;font-weight:700;font-family:"Fredoka",sans-serif;border:3px solid var(--line);border-radius:16px;background:var(--paper);cursor:pointer;color:inherit;box-shadow:0 3px 0 var(--line)}
+.ln-opt.ok{background:#bbf7d0;border-color:#16a34a;color:#14532d}.ln-opt.no{background:#fee2e2;border-color:#ef4444;color:#7f1d1d;animation:mpmShake .4s}
+.ln-qfb{flex-basis:100%;text-align:center;font-weight:700;margin:2px 0 0;min-height:22px}
+.ln-blocks{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;width:100%;max-width:560px}
+.ln-bin{border:2px dashed var(--line);border-radius:14px;padding:4px;min-height:150px;display:flex;flex-direction:column;transition:background .3s}.ln-bin.on{background:color-mix(in srgb,#facc15 22%,transparent);border-style:solid}
+.ln-binlab{font-size:12px;font-weight:800;text-align:center}.ln-binbody{flex:1;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:3px;padding:4px 0}
+.ln-bincount{font-family:"Fredoka",sans-serif;font-weight:700;font-size:20px;text-align:center}
+.ln-p{display:inline-block;background:var(--c);border:1.5px solid color-mix(in srgb,var(--c) 60%,#000);transition:opacity .5s,transform .5s}
+.ln-o{width:13px;height:13px;border-radius:3px}
+.ln-t{width:10px;height:70px;border-radius:3px;background-image:linear-gradient(to bottom,transparent 6px,rgba(0,0,0,.25) 6px,rgba(0,0,0,.25) 7px);background-size:100% 7px;background-color:var(--c)}
+.ln-h{width:40px;height:40px;border-radius:4px;background-image:linear-gradient(to right,rgba(0,0,0,.2) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,0,0,.2) 1px,transparent 1px);background-size:4px 4px;background-color:var(--c)}
+.ln-k{width:34px;height:34px;border-radius:4px;box-shadow:4px -4px 0 color-mix(in srgb,var(--c) 70%,#000)}
+.ln-th{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.ln-p.ln-in{animation:mpmPop .4s cubic-bezier(.3,1.6,.5,1) both}.ln-p.ln-gone{opacity:0;transform:translateY(-24px) scale(.5)}
+.ln-expand{font-size:22px;text-align:center;min-height:30px}.ln-words{font-size:16px;color:var(--muted);font-style:italic}
+.ln-fracrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}.ln-pie{max-width:42vw;height:auto}
+.ln-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:"Fredoka",sans-serif;line-height:1.05;margin:0 3px}.ln-fr>span:first-child{border-bottom:2.5px solid currentColor;padding:0 4px}
+.ln-frbig{font-size:38px;min-width:50px}
+.ln-bar{display:flex;width:min(420px,100%);height:46px;border:3px solid #7c4a12;border-radius:8px;overflow:hidden}.ln-bar span{flex:1;border-right:2.5px solid #7c4a12;transition:background .4s}.ln-bar span:last-child{border-right:0}
+.ln-barwrap{width:100%;display:flex;justify-content:center}
+.ln-cmp{display:flex;flex-direction:column;gap:12px;width:min(420px,100%)}.ln-cmp>div{display:flex;align-items:center;gap:10px;font-size:22px}.ln-cmpbar{flex:1}.ln-cmpbar .ln-bar{width:100%}
+@media (max-width:420px){.ln-t{height:56px;width:8px}.ln-h{width:32px;height:32px}.ln-o{width:11px;height:11px}.ln-card{font-size:19px}}
+.mp-mode-ln{background:linear-gradient(135deg,#fef3c7,#dcfce7)}
+@media (max-width:759px){.mp-mode-ln{grid-column:1/-1}}
 .mp-explain-big{display:block;margin:4px auto 8px;font-size:17px;padding:8px 18px;background:var(--grass);color:#fff;border:3px solid var(--line)}
 .mp-mode-vt{background:linear-gradient(135deg,#ede9fe,#dbeafe)}
 /* ── Scratch Pad ── */
@@ -3474,6 +3517,7 @@ window.MWB_TRIAL_DAYS = 14;
     </div>
 
     <div class="mp-modes" role="group" aria-label="Kind of math">
+      <button class="mp-mode mp-mode-ln" data-mpmode="learn" aria-pressed="false">🧠 Learn<small>Tap a question and see it explained with pictures</small></button>
       <button class="mp-mode" data-mpmode="facts" aria-pressed="true">➕ ➖ ✖️ ➗<small>Add, subtract, multiply, divide</small></button>
       <button class="mp-mode" data-mpmode="alg" aria-pressed="false">🔤 Algebra<small>Find the missing <i>x</i></small></button>
       <button class="mp-mode" data-mpmode="trig" aria-pressed="false">📐 Trig Lab<small>Unit circle, graphs, equations</small></button>
@@ -3610,6 +3654,7 @@ window.MWB_TRIAL_DAYS = 14;
       </div>
       <div class="mp-prog" id="mp-prog" hidden></div>
     </div>
+    <div class="ln" id="mp-learn" hidden></div>
     <div class="mp-card" id="mp-card">
       <div id="mp-play">
         <div class="mp-main">
@@ -33013,7 +33058,7 @@ function mpFit(){
     if(over > 0) window.scrollBy({ top: Math.min(over, r.top - 8), behavior: "smooth" });
   });
 }
-function mpRestart(){ if(mp.mode === "tutor"){ if(typeof vtInit === "function") vtInit(); return; } if(mp.mode === "trig"){ tlInit(); return; } mp.n = 0; mp.right = 0; mp.results = []; mp.t0 = Date.now(); $("mp-done").hidden = true; $("mp-play").hidden = false; mpNew(); mpFit(); }
+function mpRestart(){ if(mp.mode === "learn"){ lnInit(); return; } if(mp.mode === "tutor"){ if(typeof vtInit === "function") vtInit(); return; } if(mp.mode === "trig"){ tlInit(); return; } mp.n = 0; mp.right = 0; mp.results = []; mp.t0 = Date.now(); $("mp-done").hidden = true; $("mp-play").hidden = false; mpNew(); mpFit(); }
 function mpVertical(p){
   // Show vertical column layout for add, sub, mul (not div or algebra)
   if(mp.mode !== "facts") return false;
@@ -33309,6 +33354,186 @@ async function mpMotionPlay(){ const p = mp.q, P = mpmPlan(p), host = document.q
     pb.hidden = true; } catch(e){ if(e !== "stop") console.warn(e); }
   return true; }
 function mpExplain(){ if(mpmPlan(mp.q)) mpMotionPlay(); else mpSay(mpMaskSay(mpVerbalExplain(mp.q)), 0.88); }
+// ---- 🧠 Learn: tap a question and go through it step by step, with moving pictures, the voice and little check-ins ----
+const LN = { topic: "add", tok: 0, cur: -1, steps: [], fast: false, busy: false };
+const LN_TOPICS = [
+  {k: "pv", lab: "🧱 Place value", ex: ["34", "125", "347", "1,206"]},
+  {k: "add", lab: "➕ Adding", ex: ["4 + 3", "8 + 6", "27 + 15", "146 + 78", "348 + 276", "4,528 + 3,694"]},
+  {k: "sub", lab: "➖ Taking away", ex: ["9 − 4", "15 − 7", "42 − 17", "305 − 128", "634 − 258", "5,002 − 1,768"]},
+  {k: "mul", lab: "✖️ Times", ex: ["3 × 4", "5 × 6", "7 × 8", "23 × 4", "45 × 6", "128 × 3"]},
+  {k: "div", lab: "➗ Sharing", ex: ["12 ÷ 3", "20 ÷ 4", "18 ÷ 6", "84 ÷ 7", "156 ÷ 12", "250 ÷ 10"]},
+  {k: "frac", lab: "🍕 Fractions", ex: ["1/2", "3/4", "2/5 + 1/5", "1/2 = 2/4", "1/2 vs 1/3", "3/8 + 4/8"]}];
+function lnNum(x){ return +String(x).replace(/,/g, ""); }
+function lnWords(n){ const o = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"], t = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+  const two = x => x < 20 ? o[x] : t[Math.floor(x / 10)] + (x % 10 ? "-" + o[x % 10] : ""), three = x => (x >= 100 ? o[Math.floor(x / 100)] + " hundred" + (x % 100 ? " " + two(x % 100) : "") : two(x));
+  if(n < 1000) return three(n); return three(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? " " + three(n % 1000) : ""); }
+function lnChoices(ans, near){ const set = new Set([ans]); const cand = (near || [ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2]).filter(x => x >= 0 && x !== ans); for(const c of cand){ if(set.size >= 3) break; set.add(c); } let k = 3; while(set.size < 3) set.add(ans + k++); return [...set].sort(() => Math.random() - .5); }
+// parse what the student typed / tapped into a lesson plan
+function lnParse(txt){ const s = String(txt).replace(/\s+/g, "").replace(/,/g, "").replace(/x|\*/gi, "×").replace(/\//g, "/").replace(/-/g, "−").replace(/:/g, "÷");
+  let m;
+  if((m = s.match(/^(\d+)\/(\d+)vs(\d+)\/(\d+)$/i))) return {k: "fcmp", a: [+m[1], +m[2]], b: [+m[3], +m[4]]};
+  if((m = s.match(/^(\d+)\/(\d+)=(\d+)\/(\d+)$/))) return {k: "feq", a: [+m[1], +m[2]], b: [+m[3], +m[4]]};
+  if((m = s.match(/^(\d+)\/(\d+)\+(\d+)\/(\d+)$/))) return +m[2] === +m[4] ? {k: "fadd", a: [+m[1], +m[2]], b: [+m[3], +m[4]]} : {err: "For adding fractions here, use the same bottom number, like 2/5 + 1/5."};
+  if((m = s.match(/^(\d+)\/(\d+)$/)) && (+m[1] > +m[2] || LN.topic === "div")) return lnParse(m[1] + "÷" + m[2]);
+  if((m = s.match(/^(\d+)\/(\d+)$/))) return +m[2] >= 1 && +m[2] <= 12 && +m[1] <= +m[2] ? {k: "frac", a: [+m[1], +m[2]]} : {err: "Try a fraction with a bottom number from 1 to 12, like 3/4."};
+  if((m = s.match(/^(\d+)$/))) return +m[1] <= 9999 ? {k: "pv", n: +m[1]} : {err: "Try a number up to 9,999."};
+  if((m = s.match(/^(\d+)([+−×÷])(\d+)$/))){ const n1 = +m[1], op = m[2], n2 = +m[3];
+    if(op === "+"){ if(n1 + n2 > 99999) return {err: "Those numbers are too big for pictures — try smaller ones."}; return n1 + n2 <= 20 ? {k: "line", n1, n2, add: true, a: n1 + n2} : n1 <= 999 && n2 <= 999 && n1 + n2 <= 1998 ? {k: "blocks", n1, n2, add: true, a: n1 + n2} : {k: "cols", n1, n2, add: true, a: n1 + n2}; }
+    if(op === "−"){ if(n2 > n1) return {err: "Put the bigger number first, like 15 − 7."}; return n1 <= 20 ? {k: "line", n1, n2, add: false, a: n1 - n2} : n1 <= 999 ? {k: "blocks", n1, n2, add: false, a: n1 - n2} : n1 <= 99999 ? {k: "cols", n1, n2, add: false, a: n1 - n2} : {err: "Try smaller numbers."}; }
+    if(op === "×"){ if(!n1 || !n2) return {err: "Try numbers bigger than 0."}; return n1 <= 10 && n2 <= 10 ? {k: "dots", n1, n2, a: n1 * n2} : n1 * n2 < 100000 ? {k: "area", n1, n2, a: n1 * n2} : {err: "Try smaller numbers."}; }
+    if(op === "÷"){ if(!n2) return {err: "We can't share into 0 groups!"}; if(n1 % n2) return {err: `${n1} doesn't share equally into ${n2} groups. Try one that does, like 12 ÷ 3.`}; const a = n1 / n2; return n1 <= 40 && n2 <= 8 ? {k: "share", n1, n2, a} : {k: "chunk", n1, n2, a}; } }
+  return {err: "Type a question like 27 + 15, 42 − 17, 6 × 7, 84 ÷ 7, 3/4 or 347."}; }
+function lnSym(P){ return P.k === "line" || P.k === "blocks" || P.k === "cols" ? (P.add ? "+" : "−") : P.k === "dots" || P.k === "area" ? "×" : "÷"; }
+function lnTitle(P){ if(P.k === "pv") return `What does ${P.n.toLocaleString()} mean?`; if(P.k === "frac") return `What is ${P.a[0]}/${P.a[1]}?`; if(P.k === "fadd") return `${P.a[0]}/${P.a[1]} + ${P.b[0]}/${P.b[1]}`; if(P.k === "feq") return `Is ${P.a[0]}/${P.a[1]} the same as ${P.b[0]}/${P.b[1]}?`; if(P.k === "fcmp") return `Which is bigger: ${P.a[0]}/${P.a[1]} or ${P.b[0]}/${P.b[1]}?`;
+  return `${P.n1.toLocaleString()} ${lnSym(P)} ${P.n2.toLocaleString()}`; }
+// ---------- base-ten blocks ----------
+function lnBlocksHTML(){ return `<div class="ln-blocks">${["h", "t", "o"].map((k, i) => `<div class="ln-bin" data-b="${k}"><div class="ln-binlab" style="color:${MP_PCOL[2 - i]}">${["Hundreds", "Tens", "Ones"][i]}</div><div class="ln-binbody"></div><div class="ln-bincount"></div></div>`).join("")}</div>`; }
+function lnPiece(k, col, cls){ const el = document.createElement("span"); el.className = `ln-p ln-${k} ${cls || ""}`; el.style.setProperty("--c", col); return el; }
+function lnBlockApi(box){ const bin = k => box.querySelector(`.ln-bin[data-b="${k}"] .ln-binbody`), cnt = k => box.querySelector(`.ln-bin[data-b="${k}"] .ln-bincount`);
+  const api = {
+    add(k, n, col){ for(let i = 0; i < n; i++) bin(k).appendChild(lnPiece(k, col, "ln-in")); api.count(); },
+    take(k, n, col){ const els = [...bin(k).querySelectorAll(".ln-p:not(.ln-gone)")].slice(-n); els.forEach(e => { e.classList.add("ln-gone"); if(col) e.style.setProperty("--c", col); setTimeout(() => e.remove(), 650); }); setTimeout(api.count, 680); return els.length; },
+    mark(k, on){ box.querySelectorAll(".ln-bin").forEach(b => b.classList.toggle("on", b.dataset.b === k && on !== false)); },
+    n(k){ return bin(k).querySelectorAll(".ln-p:not(.ln-gone)").length; },
+    count(){ ["h", "t", "o"].forEach(k => { const n = api.n(k); cnt(k).textContent = n; }); } };
+  return api; }
+function lnBlocksSteps(P, st){ const box = st.querySelector(".mpm-box"); box.innerHTML = lnBlocksHTML() + `<div class="mpm-bubble" hidden></div>`; if(Math.max(P.n1, P.a) < 100) box.querySelector(".ln-blocks").classList.add("no-h"); const B = lnBlockApi(box), bub = box.querySelector(".mpm-bubble"), S = [], cA = "#60a5fa", cB = "#f59e0b";
+  const d = (v, i) => Math.floor(v / Math.pow(10, i)) % 10, parts = v => `${d(v, 2) ? d(v, 2) + " hundred" + (d(v, 2) > 1 ? "s" : "") + ", " : ""}${d(v, 1)} ten${d(v, 1) === 1 ? "" : "s"} and ${d(v, 0)} one${d(v, 0) === 1 ? "" : "s"}`;
+  const say = (t, x) => { bub.hidden = false; bub.innerHTML = t; };
+  S.push({say: `This is ${P.n1}. It has ${parts(P.n1)}.`, show: `<b style="color:${cA}">${P.n1}</b> = ${parts(P.n1)}`, async run(sleep){ for(const [k, i] of [["h", 2], ["t", 1], ["o", 0]]){ B.add(k, d(P.n1, i), cA); await sleep(250); } }, dur: 1200});
+  if(P.add){
+    S.push({say: `Now add ${P.n2}. That's ${parts(P.n2)}.`, show: `Add <b style="color:${cB}">${P.n2}</b> = ${parts(P.n2)}`, async run(sleep){ for(const [k, i] of [["h", 2], ["t", 1], ["o", 0]]){ B.add(k, d(P.n2, i), cB); await sleep(250); } }, dur: 1200});
+    const o = d(P.n1, 0) + d(P.n2, 0), oc = o >= 10 ? 1 : 0, t = d(P.n1, 1) + d(P.n2, 1) + oc, tc = t >= 10 ? 1 : 0, h = d(P.n1, 2) + d(P.n2, 2) + tc;
+    S.push({quiz: {q: `Ones first! How many ones are there now? (${d(P.n1, 0)} + ${d(P.n2, 0)})`, ans: o}, say: `Let's start with the ones. How many ones are there altogether?`, run(){ B.mark("o"); }});
+    if(oc) S.push({say: `We have ${o} ones. Ten ones make one ten, so let's trade 10 ones for 1 ten!`, show: `<b>${o}</b> ones → trade <b>10 ones</b> for <b>1 ten</b> 🔁`, async run(sleep){ B.mark("o"); say(`10 ones = 1 ten`); await sleep(500); B.take("o", 10, "#22c55e"); await sleep(700); B.mark("t"); B.add("t", 1, "#22c55e"); }, dur: 1800});
+    S.push({say: `Now the tens: ${d(P.n1, 1)} plus ${d(P.n2, 1)}${oc ? " plus the 1 we traded" : ""} makes ${t} tens.`, show: `Tens: ${d(P.n1, 1)} + ${d(P.n2, 1)}${oc ? " + 1" : ""} = <b>${t}</b> tens`, run(){ B.mark("t"); bub.hidden = true; }, dur: 1100});
+    if(tc) S.push({say: `${t} tens! Ten tens make one hundred, so trade 10 tens for 1 hundred.`, show: `<b>${t}</b> tens → trade <b>10 tens</b> for <b>1 hundred</b> 🔁`, async run(sleep){ say(`10 tens = 1 hundred`); await sleep(500); B.take("t", 10, "#22c55e"); await sleep(700); B.mark("h"); B.add("h", 1, "#22c55e"); }, dur: 1800});
+    if(h) S.push({say: `And the hundreds: that makes ${h} hundred${h > 1 ? "s" : ""}.`, show: `Hundreds: <b>${h}</b>`, run(){ B.mark("h"); bub.hidden = true; }, dur: 1000});
+  } else {
+    S.push({say: `We need to take away ${P.n2}. That's ${parts(P.n2)}.`, show: `Take away <b style="color:${cB}">${P.n2}</b> = ${parts(P.n2)}`, run(){}, dur: 900});
+    const c = {o: d(P.n1, 0), t: d(P.n1, 1), h: d(P.n1, 2)}, g = {o: d(P.n2, 0), t: d(P.n2, 1), h: d(P.n2, 2)};
+    if(c.o < g.o){ if(c.t > 0){ c.t--; c.o += 10;
+        S.push({say: `Ones: we need to take away ${g.o}, but we only have ${c.o - 10}. Let's break 1 ten into 10 ones!`, show: `Not enough ones! Break <b>1 ten</b> into <b>10 ones</b> 🔨`, async run(sleep){ B.mark("t"); say(`1 ten = 10 ones`); await sleep(400); B.take("t", 1, "#22c55e"); await sleep(700); B.mark("o"); B.add("o", 10, "#22c55e"); }, dur: 1900}); }
+      else { c.h--; c.t += 9; c.o += 10;
+        S.push({say: `Ones: we need ${g.o}, but we only have ${c.o - 10}, and there are no tens to break! So first break 1 hundred into 10 tens, then break 1 of those tens into 10 ones.`, show: `No ones and no tens! Break <b>1 hundred</b> → <b>10 tens</b>, then <b>1 ten</b> → <b>10 ones</b> 🔨🔨`,
+          async run(sleep){ B.mark("h"); say(`1 hundred = 10 tens`); await sleep(400); B.take("h", 1, "#22c55e"); await sleep(700); B.mark("t"); B.add("t", 10, "#22c55e"); await sleep(700); say(`1 ten = 10 ones`); B.take("t", 1, "#22c55e"); await sleep(700); B.mark("o"); B.add("o", 10, "#22c55e"); }, dur: 3200}); } }
+    if(g.o) S.push({say: `Take away ${g.o} one${g.o > 1 ? "s" : ""}. That leaves ${c.o - g.o}.`, show: `Ones: ${c.o} − ${g.o} = <b>${c.o - g.o}</b>`, async run(sleep){ B.mark("o"); bub.hidden = true; await sleep(200); B.take("o", g.o, "#ef4444"); }, dur: 1300});
+    if(c.t < g.t){ c.h--; c.t += 10;
+      S.push({say: `Tens: we need to take away ${g.t}, but we only have ${c.t - 10}. Break 1 hundred into 10 tens!`, show: `Not enough tens! Break <b>1 hundred</b> into <b>10 tens</b> 🔨`, async run(sleep){ B.mark("h"); say(`1 hundred = 10 tens`); await sleep(400); B.take("h", 1, "#22c55e"); await sleep(700); B.mark("t"); B.add("t", 10, "#22c55e"); }, dur: 1900}); }
+    if(g.t) S.push({say: `Take away ${g.t} ten${g.t > 1 ? "s" : ""}. That leaves ${c.t - g.t} tens.`, show: `Tens: ${c.t} − ${g.t} = <b>${c.t - g.t}</b>`, async run(sleep){ B.mark("t"); bub.hidden = true; await sleep(200); B.take("t", g.t, "#ef4444"); }, dur: 1300});
+    if(g.h) S.push({say: `Take away ${g.h} hundred${g.h > 1 ? "s" : ""}. That leaves ${c.h - g.h}.`, show: `Hundreds: ${c.h} − ${g.h} = <b>${c.h - g.h}</b>`, async run(sleep){ B.mark("h"); bub.hidden = true; await sleep(200); B.take("h", g.h, "#ef4444"); }, dur: 1300});
+  }
+  S.push({quiz: {q: `Count the blocks: how much is left?`.replace("is left", P.add ? "is there altogether" : "is left"), ans: P.a}, say: P.add ? `Count the blocks. How much is there altogether?` : `Count the blocks. How much is left?`, run(){ B.mark(null, false); bub.hidden = true; }});
+  S.push({say: `${parts(P.a)} makes ${P.a}. So ${P.n1} ${P.add ? "plus" : "minus"} ${P.n2} equals ${P.a}.`, show: `${P.n1} ${P.add ? "+" : "−"} ${P.n2} = <b>${P.a}</b> 🎉`, run(){ box.querySelector(".ln-blocks").classList.add("mpm-glow"); }, dur: 1200});
+  return S; }
+// ---------- place value ----------
+function lnPVSteps(P, st){ const box = st.querySelector(".mpm-box"), n = P.n, d = i => Math.floor(n / Math.pow(10, i)) % 10, S = [], th = d(3);
+  box.innerHTML = (th ? `<div class="ln-th">${Array.from({length: th}, () => `<span class="ln-p ln-k ln-in" style="--c:#9333ea"></span>`).join("")}<div class="ln-binlab" style="color:${MP_PCOL[3]}">Thousands: ${th}</div></div>` : "") + lnBlocksHTML() + `<div class="ln-expand"></div>`;
+  if(n < 100) box.querySelector(".ln-blocks").classList.add("no-h");
+  const B = lnBlockApi(box), ex = box.querySelector(".ln-expand"), nm = ["ones", "tens", "hundreds", "thousands"], val = i => d(i) * Math.pow(10, i);
+  if(th) S.push({say: `${n} has ${th} thousand${th > 1 ? "s" : ""}. Each big cube is one thousand.`, show: `<b style="color:${MP_PCOL[3]}">${th}</b> thousand${th > 1 ? "s" : ""} = ${val(3).toLocaleString()}`, run(){}, dur: 1000});
+  for(const i of [2, 1, 0]){ if(i > 0 && n < Math.pow(10, i)) continue; const k = "hto"[2 - i];
+    S.push({say: `${d(i)} ${d(i) === 1 ? nm[i].slice(0, -1) : nm[i]}. ${d(i) ? `That's ${val(i)}.` : `Zero ${nm[i]} — the zero keeps the place!`}`, show: `<b style="color:${MP_PCOL[i]}">${d(i)}</b> ${nm[i]} = <b>${val(i)}</b>${i === 2 ? " <small>(each flat is 100)</small>" : i === 1 ? " <small>(each rod is 10)</small>" : ""}`, async run(sleep){ B.mark(k); for(let j = 0; j < d(i); j++){ B.add(k, 1, MP_PCOL[i]); await sleep(120); } }, dur: Math.max(900, d(i) * 120 + 600)}); }
+  const tens = Math.floor(n / 10) % 10;
+  if(n >= 10) S.push({quiz: {q: `How many tens are in ${n.toLocaleString()}?`, ans: tens, near: [d(0), d(2), tens + 1, Math.floor(n / 10)].filter(x => x !== tens)}, say: `Quick check! How many tens are in ${n}?`, run(){ B.mark("t"); }});
+  const pieces = [3, 2, 1, 0].filter(i => d(i)).map(i => `<span style="color:${MP_PCOL[i]}">${val(i).toLocaleString()}</span>`);
+  S.push({say: `So ${n} is ${[3, 2, 1, 0].filter(i => d(i)).map(i => val(i)).join(" plus ")}. We say it: ${lnWords(n)}.`, show: `${n.toLocaleString()} = ${pieces.join(" + ") || 0}`, run(){ B.mark(null, false); ex.innerHTML = `<div class="mpm-drop"><b>${pieces.join(" + ") || 0}</b></div><div class="ln-words mpm-drop">“${lnWords(n)}”</div>`; }, dur: 1400});
+  return S; }
+// ---------- fractions ----------
+function lnPie(nn, d, shade, cols){ const R = 70, c = 80; let g = "";
+  for(let i = 0; i < d; i++){ const a1 = i / d * 2 * Math.PI - Math.PI / 2, a2 = (i + 1) / d * 2 * Math.PI - Math.PI / 2, large = a2 - a1 > Math.PI ? 1 : 0;
+    const path = d === 1 ? `M${c - R} ${c}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0` : `M${c} ${c}L${c + R * Math.cos(a1)} ${c + R * Math.sin(a1)}A${R} ${R} 0 ${large} 1 ${c + R * Math.cos(a2)} ${c + R * Math.sin(a2)}Z`;
+    g += `<path d="${path}" data-s="${i}" class="ln-slice" fill="${i < shade ? (cols && cols[i] || "#f59e0b") : "#fff7e6"}" stroke="#7c4a12" stroke-width="2.5"/>`; }
+  return `<svg viewBox="0 0 160 160" width="150" height="150" class="ln-pie">${g}</svg>`; }
+function lnBar(d, shade, cols, id){ return `<div class="ln-bar" ${id ? `data-id="${id}"` : ""}>${Array.from({length: d}, (_, i) => `<span data-s="${i}" style="background:${i < shade ? (cols && cols[i] || "#f59e0b") : "var(--paper)"}"></span>`).join("")}</div>`; }
+function lnFracHTML(a, b){ return `<span class="ln-fr"><span>${a}</span><span>${b}</span></span>`; }
+function lnFracSteps(P, st){ const box = st.querySelector(".mpm-box"), S = [];
+  if(P.k === "frac"){ const [a, d] = P.a; box.innerHTML = `<div class="ln-fracrow"><div class="ln-piewrap">${lnPie(0, 1, 0)}</div><div class="ln-frbig"></div></div>`; const pw = box.querySelector(".ln-piewrap"), fb = box.querySelector(".ln-frbig");
+    S.push({say: `Here is one whole pizza.`, show: `One whole 🍕`, run(){ pw.innerHTML = lnPie(0, 1, 0); }, dur: 900});
+    S.push({say: `Cut it into ${d} equal slices. The bottom number, ${d}, tells us how many equal parts.`, show: `Cut into <b>${d}</b> equal slices — that's the <b>bottom</b> number`, run(){ pw.innerHTML = lnPie(0, d, 0); pw.classList.remove("mpm-in"); void pw.offsetWidth; pw.classList.add("mpm-in"); fb.innerHTML = lnFracHTML("?", `<b style="color:#1d4ed8">${d}</b>`); }, dur: 1200});
+    S.push({say: `Now colour ${a} of the slices. The top number, ${a}, tells us how many parts we have.`, show: `Colour <b>${a}</b> slice${a === 1 ? "" : "s"} — that's the <b>top</b> number`, async run(sleep){ for(let i = 1; i <= a; i++){ pw.innerHTML = lnPie(0, d, i); await sleep(350); } fb.innerHTML = lnFracHTML(`<b style="color:#c2410c">${a}</b>`, `<b style="color:#1d4ed8">${d}</b>`); }, dur: a * 350 + 600});
+    S.push({quiz: {q: `What fraction of the pizza is coloured?`, ans: `${a}/${d}`, opts: [...new Set([`${a}/${d}`, `${d}/${a}`, `${Math.max(0, d - a)}/${d}`, `${a}/${d + 1}`])].filter(x => !/^0\//.test(x) || a === 0).slice(0, 3).sort(() => Math.random() - .5)}, say: `Which fraction of the pizza is coloured?`, run(){}});
+    S.push({say: `${a} out of ${d} equal slices is ${a} ${d === 2 ? "half" : d === 4 ? "quarter" : "over " + d}${a > 1 && (d === 2 || d === 4) ? "s" : ""}. We write it ${a} over ${d}.`, show: `${lnFracHTML(a, d)} = <b>${a}</b> out of <b>${d}</b> equal parts 🎉`, run(){ fb.classList.add("mpm-glow"); }, dur: 1200}); }
+  if(P.k === "fadd"){ const [a, d] = P.a, [b] = P.b, s = a + b, cols = Array.from({length: d}, (_, i) => i < a ? "#60a5fa" : "#f59e0b");
+    box.innerHTML = `<div class="ln-barwrap">${lnBar(d, 0)}</div><div class="ln-frbig"></div>`; const bw = box.querySelector(".ln-barwrap"), fb = box.querySelector(".ln-frbig");
+    S.push({say: `Here is a bar cut into ${d} equal parts. Each part is one ${d}th.`, show: `A bar cut into <b>${d}</b> equal parts`, run(){ bw.innerHTML = lnBar(d, 0); }, dur: 1000});
+    S.push({say: `Colour ${a} parts for ${a} over ${d}.`, show: `${lnFracHTML(a, d)} → colour <b style="color:#2563eb">${a}</b>`, run(){ bw.innerHTML = lnBar(d, a, cols); }, dur: 1000});
+    S.push({say: `Now colour ${b} more parts for ${b} over ${d}.`, show: `+ ${lnFracHTML(b, d)} → colour <b style="color:#d97706">${b}</b> more`, run(){ bw.innerHTML = lnBar(d, Math.min(d, s), cols); }, dur: 1000});
+    S.push({quiz: {q: `How many parts are coloured now?`, ans: s}, say: `How many parts are coloured now?`, run(){}});
+    S.push({say: `The parts are the same size, so the bottom number stays ${d}. Only the top numbers add: ${a} plus ${b} is ${s}. So the answer is ${s} over ${d}.`, show: `${lnFracHTML(a, d)} + ${lnFracHTML(b, d)} = ${lnFracHTML(`<b>${s}</b>`, d)} — the bottom number stays the same!`, run(){ fb.innerHTML = lnFracHTML(s, d); fb.classList.add("mpm-glow"); }, dur: 1400}); }
+  if(P.k === "feq" || P.k === "fcmp"){ const [a1, d1] = P.a, [a2, d2] = P.b, v1 = a1 / d1, v2 = a2 / d2;
+    box.innerHTML = `<div class="ln-cmp"><div>${lnFracHTML(a1, d1)}<div class="ln-cmpbar" data-i="1">${lnBar(d1, 0)}</div></div><div>${lnFracHTML(a2, d2)}<div class="ln-cmpbar" data-i="2">${lnBar(d2, 0)}</div></div></div>`;
+    const b1 = box.querySelector('[data-i="1"]'), b2 = box.querySelector('[data-i="2"]');
+    S.push({say: `Two bars, the same size. The first is cut into ${d1} parts, and we colour ${a1}.`, show: `${lnFracHTML(a1, d1)}: cut into <b>${d1}</b>, colour <b>${a1}</b>`, run(){ b1.innerHTML = lnBar(d1, a1, null); }, dur: 1100});
+    S.push({say: `The second is cut into ${d2} parts, and we colour ${a2}.`, show: `${lnFracHTML(a2, d2)}: cut into <b>${d2}</b>, colour <b>${a2}</b>`, run(){ b2.innerHTML = lnBar(d2, a2, Array(d2).fill("#60a5fa")); }, dur: 1100});
+    if(P.k === "feq"){ const same = Math.abs(v1 - v2) < 1e-9;
+      S.push({quiz: {q: `Look at the coloured parts. Are they the same amount?`, ans: same ? "Yes, the same" : "No, different", opts: ["Yes, the same", "No, different"]}, say: `Look at the coloured parts. Are they the same amount?`, run(){}});
+      S.push({say: same ? `Yes! The coloured parts line up exactly. ${a1} over ${d1} and ${a2} over ${d2} are equivalent fractions: different numbers, same amount.` : `No. The coloured parts are different lengths, so ${a1} over ${d1} and ${a2} over ${d2} are not equal.`, show: same ? `${lnFracHTML(a1, d1)} = ${lnFracHTML(a2, d2)} 🎉 same amount, different pieces` : `${lnFracHTML(a1, d1)} ≠ ${lnFracHTML(a2, d2)}`, run(){ box.querySelector(".ln-cmp").classList.add("mpm-glow"); }, dur: 1400}); }
+    else { const big = v1 > v2 ? `${a1}/${d1}` : v2 > v1 ? `${a2}/${d2}` : "They're equal";
+      S.push({quiz: {q: `Which coloured part is longer?`, ans: big, opts: [`${a1}/${d1}`, `${a2}/${d2}`, "They're equal"]}, say: `Which coloured part is longer?`, run(){}});
+      S.push({say: big === "They're equal" ? `They are the same size!` : `${big.replace("/", " over ")} is bigger.${a1 === a2 && d1 !== d2 ? ` When the top numbers are the same, fewer parts means bigger pieces!` : ""}`, show: big === "They're equal" ? `They're equal 🎉` : `<b>${big}</b> is bigger 🎉${a1 === a2 && d1 !== d2 ? `<br><small>Same top number → fewer parts means bigger pieces!</small>` : ""}`, run(){ box.querySelector(".ln-cmp").classList.add("mpm-glow"); }, dur: 1400}); } }
+  return S; }
+// ---------- the steps for any lesson ----------
+function lnSteps(P, st){
+  if(P.k === "blocks") return lnBlocksSteps(P, st);
+  if(P.k === "pv") return lnPVSteps(P, st);
+  if(["frac", "fadd", "feq", "fcmp"].includes(P.k)) return lnFracSteps(P, st);
+  const S = mpmBuild(P, st, false), last = S.pop(), sym = lnSym(P);
+  if(P.k === "cols" && P.add){ const C = mpColumns(P.n1, P.n2, true), s0 = C.steps[0]; S.splice(1, 0, {quiz: {q: `Start with the ones: what is ${s0.a} + ${s0.b}?`, ans: s0.sum}, say: `We start with the ones. What is ${s0.a} plus ${s0.b}?`, run(){} }); }
+  if(P.k === "dots") S.splice(1, 0, {quiz: {q: `How many are in each row?`, ans: P.n2, near: [P.n1, P.n2 + 1, P.n2 - 1]}, say: `How many are in each row?`, run(){} });
+  S.push({quiz: {q: `So what is ${P.n1.toLocaleString()} ${sym} ${P.n2.toLocaleString()}?`, ans: P.a}, say: `So, what is the answer?`, run(){} }); S.push(last);
+  return S; }
+// ---------- the lesson player ----------
+function lnRender(){ const v = $("mp-learn"); if(!v) return;
+  const T = LN_TOPICS.find(t => t.k === LN.topic) || LN_TOPICS[1];
+  v.innerHTML = `<div class="ln-head"><h3>🧠 Learn it step by step</h3><p>Tap a question. Go at your own speed with <b>Next ›</b> — the pictures move and the voice explains every step.</p></div>
+    <div class="ln-topics" role="group" aria-label="Topic">${LN_TOPICS.map(t => `<button type="button" class="chip" data-lnt="${t.k}" aria-pressed="${t.k === LN.topic}">${t.lab}</button>`).join("")}</div>
+    <div class="ln-cards">${T.ex.map(x => `<button type="button" class="ln-card" data-lnq="${esc(x)}"><span>${esc(x)}</span><small>${lnCardSub(T.k, x)}</small></button>`).join("")}</div>
+    <form class="ln-own" id="ln-own"><label for="ln-q">✏️ Or type your own question:</label><div><input id="ln-q" inputmode="text" autocomplete="off" placeholder="${({pv: "e.g. 482", add: "e.g. 56 + 27", sub: "e.g. 73 − 38", mul: "e.g. 6 × 8", div: "e.g. 36 ÷ 4", frac: "e.g. 5/6 or 1/4 + 2/4"})[T.k]}"><button class="btn" type="submit">Explain ›</button></div><p class="ln-err" id="ln-err" hidden></p></form>
+    <div class="ln-stage" id="ln-stage" hidden></div>`;
+  v.querySelectorAll("[data-lnt]").forEach(b => b.onclick = () => { LN.topic = b.dataset.lnt; LN.tok++; try { stopAll(); } catch(e){} lnRender(); });
+  v.querySelectorAll("[data-lnq]").forEach(b => b.onclick = () => lnOpen(b.dataset.lnq));
+  $("ln-own").onsubmit = e => { e.preventDefault(); lnOpen($("ln-q").value); }; }
+function lnCardSub(k, x){ const P = lnParse(x); return ({line: "🐸 number line", blocks: "🧱 blocks", cols: "📊 columns", dots: "🔵 rows", area: "🟩 break apart", share: "🍪 share", chunk: "📦 groups", pv: "🧱 blocks", frac: "🍕 pizza", fadd: "📏 bar", feq: "📏 bars", fcmp: "📏 bars"})[P.k] || ""; }
+function lnOpen(q){ const P = lnParse(q), err = $("ln-err"); if(P.err){ err.hidden = false; err.textContent = P.err; return; } err.hidden = true;
+  const st = $("ln-stage"); st.hidden = false; LN.P = P; LN.q = q; LN.tok++;
+  st.innerHTML = `<div class="mpm ln-mpm"><div class="ln-top"><b class="ln-title">${lnTitle(P)}</b><button type="button" class="chip ln-close" aria-label="Close">✕</button></div><div class="mpm-box"></div><p class="mpm-cap" aria-live="polite"></p><div class="ln-quiz" hidden></div><div class="mpm-dots"></div>
+    <div class="ln-nav"><button type="button" class="ln-btn ln-back">‹ Back</button><button type="button" class="ln-btn ln-next">Start ›</button></div><div class="ln-snd"><button type="button" class="chip ln-say">🔁 Say it again</button><button type="button" class="chip mpm-snd" aria-pressed="${mpmVoiceOn()}">${mpmVoiceOn() ? "🔊 Voice on" : "🔇 Voice off"}</button></div></div>`;
+  LN.steps = lnSteps(P, st.querySelector(".mpm")); LN.cur = -1;
+  st.querySelector(".mpm-dots").innerHTML = LN.steps.map(() => "<i></i>").join("");
+  st.querySelector(".mpm-cap").innerHTML = `Tap <b>Start ›</b> to begin.`;
+  st.querySelector(".ln-next").onclick = () => lnGo(LN.cur + 1);
+  st.querySelector(".ln-back").onclick = () => lnGo(Math.max(0, LN.cur - 1), true);
+  st.querySelector(".ln-say").onclick = () => { const s = LN.steps[LN.cur]; if(s && s.say) mpSay(s.say, 0.92); };
+  st.querySelector(".ln-close").onclick = () => { LN.tok++; try { stopAll(); } catch(e){} st.hidden = true; st.innerHTML = ""; };
+  st.querySelector(".mpm-snd").onclick = e => { const v = !mpmVoiceOn(); try { localStorage.setItem("wordbook-mpm-voice", v ? "1" : "0"); } catch(x){} e.target.setAttribute("aria-pressed", v); e.target.textContent = v ? "🔊 Voice on" : "🔇 Voice off"; if(!v) try { stopAll(); } catch(x){} };
+  lnNav(); st.scrollIntoView({behavior: "smooth", block: "start"}); setTimeout(() => lnGo(0), 350); }
+function lnNav(){ const st = $("ln-stage"); if(!st || !st.firstChild) return; const s = LN.steps[LN.cur], nx = st.querySelector(".ln-next"), last = LN.cur >= LN.steps.length - 1, locked = s && s.quiz && !s.solved;
+  st.querySelector(".ln-back").disabled = LN.cur <= 0; nx.disabled = !!locked; nx.textContent = LN.cur < 0 ? "Start ›" : last ? "🔁 Again" : locked ? "Answer first ☝️" : "Next ›";
+  [...st.querySelectorAll(".mpm-dots i")].forEach((d, i) => d.className = i < LN.cur ? "on" : i === LN.cur ? "on now" : ""); }
+async function lnGo(i, back){ const st = $("ln-stage"); if(!st || !st.firstChild) return;
+  if(i >= LN.steps.length){ lnOpen(LN.q); return; }
+  if(LN.busy){ LN.fast = true; return; }
+  const tok = ++LN.tok, M = st.querySelector(".mpm"), cap = M.querySelector(".mpm-cap"), qz = M.querySelector(".ln-quiz");
+  try { stopAll(); } catch(e){}
+  if(back || i !== LN.cur + 1){ // rebuild and replay quietly up to the step before
+    LN.steps = lnSteps(LN.P, M); M.classList.add("ln-fast"); const noop = async () => {};
+    for(let j = 0; j < i; j++){ const s = LN.steps[j]; if(s.quiz) s.solved = true; await Promise.resolve(s.run(noop)); }
+    await new Promise(r => setTimeout(r, 60)); M.classList.remove("ln-fast"); }
+  LN.cur = i; const s = LN.steps[i]; LN.busy = true; LN.fast = false; lnNav();
+  qz.hidden = true; qz.innerHTML = "";
+  cap.innerHTML = s.quiz ? `🤔 ${s.quiz.q}` : s.show; cap.classList.remove("mpm-in"); void cap.offsetWidth; cap.classList.add("mpm-in");
+  if(s.say && mpmVoiceOn()) mpSay(s.say, 0.92);
+  const sleep = async ms => { let t = 0; while(t < ms){ if(tok !== LN.tok) throw "stop"; if(LN.fast) return; await new Promise(r => setTimeout(r, 60)); t += 60; } };
+  try { await Promise.resolve(s.run(sleep)); } catch(e){ if(e !== "stop") console.warn(e); LN.busy = false; return; }
+  LN.busy = false; LN.fast = false; if(tok !== LN.tok) return;
+  if(s.quiz){ const Q = s.quiz, opts = Q.opts || lnChoices(Q.ans, Q.near); qz.hidden = false;
+    qz.innerHTML = opts.map(o => `<button type="button" class="ln-opt" data-v="${esc(String(o))}">${esc(String(o))}</button>`).join("") + `<button type="button" class="chip ln-showme">👀 Show me</button><p class="ln-qfb" aria-live="polite"></p>`;
+    const fb = qz.querySelector(".ln-qfb"), done = (ok) => { s.solved = true; qz.querySelectorAll(".ln-opt").forEach(b => { b.disabled = true; if(b.dataset.v === String(Q.ans)) b.classList.add("ok"); }); fb.textContent = ok ? mpPick(["Yes! 🎉", "That's right! ⭐", "Great thinking! 🌟"]) : `It's ${Q.ans}. Let's see why!`; if(ok && mpmVoiceOn()) mpSay(fb.textContent.replace(/[^\w\s!']/g, ""), 1); lnNav(); };
+    qz.querySelectorAll(".ln-opt").forEach(b => b.onclick = () => { if(s.solved) return; if(b.dataset.v === String(Q.ans)) done(true); else { b.classList.add("no"); b.disabled = true; fb.textContent = mpPick(["Not quite — look at the picture and try again!", "Almost! Count again 🔍", "Try another one!"]); } });
+    qz.querySelector(".ln-showme").onclick = () => { if(!s.solved) done(false); }; }
+  lnNav(); }
+function lnInit(){ lnRender(); }
 // a spoken explanation that fits the size of the numbers
 function mpSayColumns(n1, n2, add){ const C = mpColumns(n1, n2, add), ans = add ? C.top + C.bot : C.top - C.bot, P = s => s;
   const parts = [`Let's line up ${C.top} and ${C.bot} so the ${C.L > 2 ? "ones, tens and hundreds" : "ones and tens"} are in columns. We start with the ones on the right.`];
@@ -34152,8 +34377,10 @@ function syncMPControls(){
   $("mp-ops").hidden = mp.mode !== "facts";
   $("mp-algs").hidden = mp.mode !== "alg";
   // Trig Lab replaces the quiz card for trigonometry
-  const isTL = mp.mode === "trig", isVT = mp.mode === "tutor";
-  $("mp-levels").hidden = isTL || isVT; $("mp-card").hidden = isTL || isVT; $("trig-lab").hidden = !isTL; if($("mp-tip")) $("mp-tip").hidden = isTL || isVT;
+  const isTL = mp.mode === "trig", isVT = mp.mode === "tutor", isLN = mp.mode === "learn";
+  $("mp-learn").hidden = !isLN; if(!isLN){ LN.tok++; } $("mp-counts").hidden = isTL || isVT || isLN; if(isLN || isTL) $("mp-prog").hidden = true;
+  if(isLN){ $("mp-ops").hidden = true; $("mp-algs").hidden = true; }
+  $("mp-levels").hidden = isTL || isVT || isLN; $("mp-card").hidden = isTL || isVT || isLN; $("trig-lab").hidden = !isTL; if($("mp-tip")) $("mp-tip").hidden = isTL || isVT || isLN;
   if($("vt")) $("vt").hidden = !isVT; if($("rmfc")) $("rmfc").hidden = isVT; if(!isVT && typeof vtMicStop === "function") try { vtMicStop(); } catch(e){}
   // Trig uses multiple-choice or graph, so hide the number pad
   $("mp-pad").style.display = mp.mode === "trig" ? "none" : "";
@@ -34208,7 +34435,7 @@ document.addEventListener("keydown", e => {
 function openAdvMath(){ showView("math", "folders"); const v = $("view-math"); v.classList.add("adv"); v.querySelector(".cell-head h2").textContent = "🧑‍🏫 AI Tutor"; $("math-back").setAttribute("aria-label", "Back to the home page");
   $("vt").hidden = false; window.scrollTo(0, 0); vtInit(); try { vtLiveInit(); } catch(e){} }
 function openMath(){ const v = $("view-math"); v.classList.remove("adv"); v.querySelector(".cell-head h2").textContent = "🧮 Math Practice"; $("math-back").setAttribute("aria-label", "Back to the Math folder"); if(mp.mode === "tutor") mp.mode = "facts";
-  showView("math", "folders"); syncMPControls(); if(mp.mode === "trig") tlInit(); else if(!mp.q || !$("mp-done").hidden) mpRestart(); else renderMP(); }
+  showView("math", "folders"); syncMPControls(); if(mp.mode === "trig") tlInit(); else if(mp.mode === "learn"){ if(!$("mp-learn").innerHTML) lnInit(); } else if(!mp.q || !$("mp-done").hidden) mpRestart(); else renderMP(); }
 $("math-back").onclick = () => { if($("view-math").classList.contains("adv")){ try { vtMicStop(); stopAll(); } catch(e){} $("view-math").classList.remove("adv"); $("vt").hidden = true; if(window.__vtFromPractice){ window.__vtFromPractice = false; openMath(); window.scrollTo(0, 0); } else openFolders(); } else openFolder("group:Math"); };
 $("mp-voice-tutor").onclick = () => { window.__vtFromPractice = true; openAdvMath(); $("math-back").setAttribute("aria-label", "Back to Math Practice"); };
 
