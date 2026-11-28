@@ -620,6 +620,23 @@ body.spelling.own-kb .answer-row #sp-check{display:none}
 #mp-scratch-canvas{display:block;width:100%;cursor:crosshair;touch-action:none;background:#fff}
 .mp-scratch-actions{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--line);background:var(--soft)}
 .mp-scratch-actions button{flex:1;font-size:14px;padding:6px 10px}
+/* the scratch pad stays on the screen next to the problem: docked at the bottom on phones, beside the card on wide screens */
+.mp-scratch.docked{position:fixed;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--mp-navh,84px) + 6px);z-index:70;margin:0;max-width:none;border-radius:22px;box-shadow:0 6px 0 var(--line),0 14px 40px rgba(15,23,42,.28)}
+.mp-scratch.docked .mp-scratch-head{cursor:ns-resize;touch-action:none;position:relative;padding-top:14px}
+.mp-scratch-grip{display:none}
+.mp-scratch.docked .mp-scratch-grip{display:block;position:absolute;left:50%;top:4px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:var(--line);opacity:.45}
+.mp-scratch-prob{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#fff7d6;border-bottom:2px solid var(--line);font-family:"Fredoka",sans-serif}
+.mp-sp-q{flex:1;min-width:0;font-size:20px;font-weight:700;color:#1B2A4A;overflow-wrap:anywhere}
+.mp-sp-a{font-size:20px;font-weight:700;color:#2e7d32;min-width:1.5em;text-align:center}
+.mp-sp-ans{font-size:14px;padding:6px 12px;white-space:nowrap;flex:0 0 auto;width:auto;min-width:0}
+.mp-scratch.docked .mp-scratch-toolbar{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:6px 10px}
+.mp-scratch.docked .mp-scratch-toolbar label{display:none}
+.mp-scratch.docked .scratch-color{width:24px;height:24px;flex:0 0 auto}
+.mp-scratch.docked .scratch-size{flex:0 0 auto}
+.mp-scratch.docked .mp-scratch-actions{padding:5px 10px}.mp-scratch.docked .mp-scratch-actions button{font-size:13px!important;padding:5px 8px;min-height:0}
+.mp-scratch.docked .mp-scratch-head{padding-bottom:6px}.mp-scratch.docked .mp-scratch-head h4{font-size:15px}
+.mp-scratch.docked.mini .mp-scratch-body,.mp-scratch.docked.mini .mp-sp-ans{display:none}
+@media (min-width:1100px){.mp-scratch.docked{left:auto;right:max(16px,env(safe-area-inset-right,0px));top:96px;bottom:auto;width:400px}.mp-scratch.docked .mp-scratch-head{cursor:pointer}.mp-scratch.docked .mp-scratch-grip{display:none}}
 /* ── end Scratch Pad ── */
 .mp-done .big{font-size:56px;margin:4px 0}
 .mp-done h3{font-family:"Fredoka",sans-serif;font-size:26px;margin:4px 0}
@@ -3533,6 +3550,7 @@ window.MWB_TRIAL_DAYS = 14;
         <div class="mp-row">
           <button class="btn alt" id="mp-say">🔊 Read it</button>
           <button class="btn alt" id="mp-how">💡 Show me how</button>
+          <button class="btn alt" id="mp-scratch-open" type="button">✏️ Scratch</button>
           <button class="btn alt" id="mp-mic" title="Say your answer!" style="font-size:20px;padding:8px 14px" onclick="mpMicAnswer()">🎤</button>
           <button class="btn mp-go" id="mp-go">Check</button>
         </div>
@@ -3621,10 +3639,12 @@ window.MWB_TRIAL_DAYS = 14;
     <!-- Scratch Pad -->
     <div class="mp-scratch" id="mp-scratch">
       <div class="mp-scratch-head" id="mp-scratch-toggle">
+        <span class="mp-scratch-grip" id="mp-scratch-grip" aria-hidden="true"></span>
         <span>✏️</span>
         <h4>Scratch Pad</h4>
         <span id="mp-scratch-arrow">▸ Tap to open</span>
       </div>
+      <div class="mp-scratch-prob" id="mp-scratch-prob" hidden><span class="mp-sp-q" id="mp-sp-q"></span><span class="mp-sp-a" id="mp-sp-a"></span><button type="button" class="btn mp-sp-ans" id="mp-sp-ans">⌨️ Answer</button></div>
       <div class="mp-scratch-body" id="mp-scratch-body">
         <div class="mp-scratch-toolbar">
           <label>Pen:</label>
@@ -19253,20 +19273,44 @@ document.querySelectorAll("[data-mpq]").forEach(btn => {
   let drawing = false, lastX = 0, lastY = 0;
   let history = []; // stack of ImageData for undo
 
-  // Toggle open/close
-  toggle.addEventListener("click", () => {
-    const open = body.classList.toggle("open");
-    arrow.textContent = open ? "▾ Tap to close" : "▸ Tap to open";
-    if(open) resizeCanvas();
-  });
+  const pad = $("mp-scratch"), wide = () => matchMedia("(min-width:1100px)").matches;
+  let padH = 260; try { padH = +localStorage.getItem("wordbook-scratch-h") || 260; } catch(e){}
+  // the pad floats on the screen (bottom of a phone, beside the card on a big screen), so the problem and the pad are both visible — no scrolling back and forth
+  function navH(){ const n = document.querySelector("nav"); return n && n.offsetParent !== null ? n.getBoundingClientRect().height : 0; }
+  function maxH(){ return Math.max(140, Math.round(innerHeight * (wide() ? .62 : .5))); }
+  function place(){ if(!pad.classList.contains("docked")) return; document.documentElement.style.setProperty("--mp-navh", navH() + "px");
+    padH = Math.max(120, Math.min(padH, maxH())); resizeCanvas();
+    // keep the whole pad within about half the phone screen, so the problem stays in view above it
+    if(!wide() && !pad.classList.contains("mini")){ const extra = pad.getBoundingClientRect().height - canvas.getBoundingClientRect().height, room = Math.round(innerHeight * .56) - extra;
+      if(canvas.height > room && room >= 100){ padH = room; resizeCanvas(); } }
+    const v = $("view-math"); if(v && !wide()) v.style.paddingBottom = (pad.getBoundingClientRect().height + 16) + "px"; }
+  function mirror(){ const q = $("mp-q"), a = $("mp-ans"), on = pad.classList.contains("docked") && q && q.offsetParent !== null && q.textContent.trim();
+    $("mp-scratch-prob").hidden = !on; if(!on) return; $("mp-sp-q").textContent = q.textContent.replace(/\s+/g, " ").replace(/\s*([+\-−×÷=])\s*/g, " $1 ").replace(/\s*\?\s*$/, "").trim(); const at = a ? a.textContent.trim() : ""; $("mp-sp-a").textContent = at && at !== "?" ? "= " + at : "= ?"; }
+  function openPad(){ body.classList.add("open"); pad.classList.add("docked"); pad.classList.remove("mini"); arrow.textContent = wide() ? "✖ Close" : "▾ Hide"; mirror(); requestAnimationFrame(() => { place();
+      if(!wide()){ const q = $("mp-q"); if(q && q.offsetParent !== null){ const r = q.getBoundingClientRect(), top = r.top + scrollY - 90; if(r.top < 70 || r.bottom > pad.getBoundingClientRect().top - 10) scrollTo({top: Math.max(0, top), behavior: "smooth"}); } } }); }
+  function closePad(){ body.classList.remove("open"); pad.classList.remove("docked", "mini"); arrow.textContent = "▸ Tap to open"; $("mp-scratch-prob").hidden = true; const v = $("view-math"); if(v) v.style.paddingBottom = ""; }
+  // tapping the title opens or closes; dragging it (on a phone) makes the pad taller or shorter
+  let drag = null;
+  toggle.addEventListener("pointerdown", e => { if(!pad.classList.contains("docked") || wide()) return; drag = {y: e.clientY, h: padH, moved: false}; try { toggle.setPointerCapture(e.pointerId); } catch(x){} });
+  toggle.addEventListener("pointermove", e => { if(!drag) return; const dy = drag.y - e.clientY; if(Math.abs(dy) > 6) drag.moved = true; if(drag.moved){ padH = Math.max(120, Math.min(drag.h + dy, maxH())); place(); } });
+  toggle.addEventListener("pointerup", () => { if(drag && drag.moved){ try { localStorage.setItem("wordbook-scratch-h", String(Math.round(padH))); } catch(e){} toggle.__dragged = true; } drag = null; });
+  toggle.addEventListener("click", () => { if(toggle.__dragged){ toggle.__dragged = false; return; } if(pad.classList.contains("docked")) closePad(); else openPad(); });
+  $("mp-scratch-open").addEventListener("click", () => { if(pad.classList.contains("docked") && !pad.classList.contains("mini")) closePad(); else openPad(); });
+  // "Answer" folds the pad down to a thin bar (the drawing stays) so the number pad is free; tapping the bar brings it back
+  $("mp-sp-ans").addEventListener("click", e => { e.stopPropagation(); pad.classList.add("mini"); arrow.textContent = "▴ Show pad"; place();
+    requestAnimationFrame(() => { const k = $("mp-go") || $("mp-pad"); if(!k || k.offsetParent === null) return; const r = k.getBoundingClientRect(), barTop = pad.getBoundingClientRect().top; if(r.bottom > barTop - 8) scrollBy({top: r.bottom - barTop + 16, behavior: "smooth"}); }); });
+  pad.addEventListener("click", e => { if(pad.classList.contains("mini") && e.target.closest("#mp-scratch-toggle, #mp-scratch-prob") && e.target.id !== "mp-sp-ans"){ e.stopImmediatePropagation(); pad.classList.remove("mini"); arrow.textContent = wide() ? "✖ Close" : "▾ Hide"; place(); } }, true);
+  try { const mo = new MutationObserver(mirror); ["mp-q", "mp-ans"].forEach(id => { const el = $(id); if(el) mo.observe(el, {childList: true, characterData: true, subtree: true}); }); } catch(e){}
 
   function resizeCanvas(){
     const w = canvas.offsetWidth;
     if(w < 10) return;
+    const h = pad.classList.contains("docked") ? Math.round(padH) : 260;
+    if(canvas.width === w && canvas.height === h) return;
     // preserve drawing when resizing
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
     canvas.width = w;
-    canvas.height = 260;
+    canvas.height = h;
     ctx.putImageData(img, 0, 0);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -19364,7 +19408,9 @@ document.querySelectorAll("[data-mpq]").forEach(btn => {
   });
 
   // Resize when window changes
-  window.addEventListener("resize", () => { if(body.classList.contains("open")) resizeCanvas(); });
+  window.addEventListener("resize", () => { if(body.classList.contains("open")){ resizeCanvas(); place(); } });
+  // leaving the math screen puts the pad away
+  try { new MutationObserver(() => { const v = $("view-math"); if(v && v.hidden && pad.classList.contains("docked")) closePad(); }).observe($("view-math"), {attributes: true, attributeFilter: ["hidden"]}); } catch(e){}
 })();
 // ── End Scratch Pad ──
 
