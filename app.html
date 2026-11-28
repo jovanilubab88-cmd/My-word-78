@@ -604,6 +604,21 @@ body.spelling.own-kb .answer-row #sp-check{display:none}
 .rmfc-cell:hover,.rmfc-cell.active{background:var(--sun)}
 .rmfc-cell.mastered{background:#c8e6c9;border-color:#66bb6a}
 /* ── end Random Multiplication Flashcard ── */
+/* math practice uses the whole width on tablets and computers: problem on the left, number pad on the right */
+@media (min-width:760px){
+  #view-math .mp-modes,#view-math .mp-opts,#view-math .mp-card,#view-math .rmfc,#view-math .mp-ask-box,#view-math .mp-tip,#view-math .mp-scratch:not(.docked){max-width:none}
+  #view-math .mp-modes{grid-template-columns:repeat(3,1fr)}
+  #view-math .mp-card{padding:16px 22px 20px}
+  #view-math .mp-steps,#view-math .mp-tutor{max-width:640px}
+  #view-math .rmfc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:720px;margin-left:auto;margin-right:auto}
+  #view-math .rmfc-row .btn{width:100%;margin:0}
+}
+@media (min-width:900px){
+  #mp-play:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);column-gap:28px;align-items:center}
+  #mp-play .mp-main{min-width:0}
+  #mp-play .mp-side{align-self:center}
+  #mp-play .mp-side .mp-pad,#mp-play .mp-side .mp-row{max-width:none}
+}
 /* ── Scratch Pad ── */
 .mp-scratch{background:var(--paper);border:3px solid var(--line);border-radius:22px;margin:12px auto 4px;max-width:560px;box-shadow:0 4px 0 var(--line);overflow:hidden}
 .mp-scratch-head{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--soft);border-bottom:2px solid var(--line);cursor:pointer;user-select:none}
@@ -3532,6 +3547,7 @@ window.MWB_TRIAL_DAYS = 14;
     </div>
     <div class="mp-card" id="mp-card">
       <div id="mp-play">
+        <div class="mp-main">
         <div class="mp-top"><span id="mp-count"></span><span id="mp-score"></span></div>
         <div class="mp-dots" id="mp-dots" aria-hidden="true"></div>
         <p class="mp-ask" id="mp-ask"></p>
@@ -3544,15 +3560,18 @@ window.MWB_TRIAL_DAYS = 14;
         <!-- Trig multiple-choice panel (static, always in DOM) -->
         <div id="mp-trig-choices" class="mp-trig-choices" hidden></div>
         <button class="btn" id="mp-trig-next" hidden style="margin:6px auto 0;width:100%;max-width:340px;font-size:20px;background:var(--grass);color:#fff;border:3px solid var(--line)">Next problem ›</button>
-        <div class="mp-pad" id="mp-pad" role="group" aria-label="Number pad"></div>
         <!-- Trig graph panel -->
         <div id="mp-trig-graph" hidden></div>
+        </div>
+        <div class="mp-side">
+        <div class="mp-pad" id="mp-pad" role="group" aria-label="Number pad"></div>
         <div class="mp-row">
           <button class="btn alt" id="mp-say">🔊 Read it</button>
           <button class="btn alt" id="mp-how">💡 Show me how</button>
           <button class="btn alt" id="mp-scratch-open" type="button">✏️ Scratch</button>
           <button class="btn alt" id="mp-mic" title="Say your answer!" style="font-size:20px;padding:8px 14px" onclick="mpMicAnswer()">🎤</button>
           <button class="btn mp-go" id="mp-go">Check</button>
+        </div>
         </div>
       </div>
       <div class="mp-done" id="mp-done" hidden></div>
@@ -19283,12 +19302,12 @@ document.querySelectorAll("[data-mpq]").forEach(btn => {
     // keep the whole pad within about half the phone screen, so the problem stays in view above it
     if(!wide() && !pad.classList.contains("mini")){ const extra = pad.getBoundingClientRect().height - canvas.getBoundingClientRect().height, room = Math.round(innerHeight * .56) - extra;
       if(canvas.height > room && room >= 100){ padH = room; resizeCanvas(); } }
-    const v = $("view-math"); if(v && !wide()) v.style.paddingBottom = (pad.getBoundingClientRect().height + 16) + "px"; }
+    const v = $("view-math"); if(v){ if(!wide()){ v.style.paddingBottom = (pad.getBoundingClientRect().height + 16) + "px"; v.style.paddingRight = ""; } else { v.style.paddingBottom = ""; v.style.paddingRight = (pad.getBoundingClientRect().width + 28) + "px"; } } }
   function mirror(){ const q = $("mp-q"), a = $("mp-ans"), on = pad.classList.contains("docked") && q && q.offsetParent !== null && q.textContent.trim();
     $("mp-scratch-prob").hidden = !on; if(!on) return; $("mp-sp-q").textContent = q.textContent.replace(/\s+/g, " ").replace(/\s*([+\-−×÷=])\s*/g, " $1 ").replace(/\s*\?\s*$/, "").trim(); const at = a ? a.textContent.trim() : ""; $("mp-sp-a").textContent = at && at !== "?" ? "= " + at : "= ?"; }
   function openPad(){ body.classList.add("open"); pad.classList.add("docked"); pad.classList.remove("mini"); arrow.textContent = wide() ? "✖ Close" : "▾ Hide"; mirror(); requestAnimationFrame(() => { place();
       if(!wide()){ const q = $("mp-q"); if(q && q.offsetParent !== null){ const r = q.getBoundingClientRect(), top = r.top + scrollY - 90; if(r.top < 70 || r.bottom > pad.getBoundingClientRect().top - 10) scrollTo({top: Math.max(0, top), behavior: "smooth"}); } } }); }
-  function closePad(){ body.classList.remove("open"); pad.classList.remove("docked", "mini"); arrow.textContent = "▸ Tap to open"; $("mp-scratch-prob").hidden = true; const v = $("view-math"); if(v) v.style.paddingBottom = ""; }
+  function closePad(){ body.classList.remove("open"); pad.classList.remove("docked", "mini"); arrow.textContent = "▸ Tap to open"; $("mp-scratch-prob").hidden = true; const v = $("view-math"); if(v){ v.style.paddingBottom = ""; v.style.paddingRight = ""; } }
   // tapping the title opens or closes; dragging it (on a phone) makes the pad taller or shorter
   let drag = null;
   toggle.addEventListener("pointerdown", e => { if(!pad.classList.contains("docked") || wide()) return; drag = {y: e.clientY, h: padH, moved: false}; try { toggle.setPointerCapture(e.pointerId); } catch(x){} });
