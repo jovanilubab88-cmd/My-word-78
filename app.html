@@ -665,6 +665,17 @@ body.spelling.own-kb .answer-row #sp-check{display:none}
 .mpm-chunk{display:flex;flex-direction:column;gap:8px;align-items:center}.mpm-left{font-size:18px}.mpm-left b{display:inline-block}.mpm-bars{display:flex;flex-direction:column;gap:6px}.mpm-bar{border:3px solid;border-radius:12px;padding:6px 14px;font-size:18px}
 @media (prefers-reduced-motion:reduce){.mpm *{animation-duration:.01s!important;transition-duration:.01s!important}}
 .mp-reveal{font-size:14px;padding:4px 12px;margin:4px 4px 0;vertical-align:middle}
+.mp-counts{align-items:center}.mp-counts-lab{font-weight:700;font-size:14px;color:var(--muted);margin-right:2px}.mp-prog-btn{margin-left:6px}
+.mp-done-pct{text-align:center;font-weight:700;color:var(--muted);margin:0}.mp-done-cmp{text-align:center;font-weight:700;margin:4px 0 8px}
+.mp-prog{background:var(--paper);border:3px solid var(--line);border-radius:20px;padding:12px 14px;margin:8px auto;max-width:640px}
+.mp-prog-h{margin:0 0 8px;font-size:20px}.mp-prog-empty{color:var(--muted);margin:0}
+.mp-prog-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.mp-prog-stats div{background:var(--soft);border-radius:14px;padding:8px;text-align:center}.mp-prog-stats b{display:block;font-size:24px;font-family:"Fredoka",sans-serif}.mp-prog-stats span{font-size:12.5px;color:var(--muted)}
+.mp-prog-sub{font-weight:700;margin:12px 0 4px;font-size:14px;color:var(--muted)}
+.mp-prog-chart{display:flex;align-items:flex-end;gap:5px;padding:4px 2px 0}
+.mp-prog-bar{flex:1;max-width:48px;display:flex;flex-direction:column;align-items:stretch;min-width:0;text-align:center}.mp-prog-track{height:120px;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:2px solid var(--line)}.mp-prog-bar i{display:block;width:100%;border-radius:6px 6px 0 0}.mp-prog-v{font-size:10.5px;font-weight:700;white-space:nowrap}.mp-prog-n{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap}
+.mp-prog-kinds{display:flex;flex-direction:column;gap:6px;margin-top:14px}.mp-prog-kind{background:var(--soft);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column}.mp-prog-kind span{font-size:13px;color:var(--muted)}
+.mp-prog-list{margin-top:10px}.mp-prog-list summary{cursor:pointer;font-weight:700}.mp-prog-list table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;display:block;overflow-x:auto}.mp-prog-list td,.mp-prog-list th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.mp-dots.many span{width:8px;height:8px}
 .mp-explain-big{display:block;margin:4px auto 8px;font-size:17px;padding:8px 18px;background:var(--grass);color:#fff;border:3px solid var(--line)}
 .mp-mode-vt{background:linear-gradient(135deg,#ede9fe,#dbeafe)}
 /* ── Scratch Pad ── */
@@ -3593,6 +3604,11 @@ window.MWB_TRIAL_DAYS = 14;
         <button class="chip" data-mplevel="2">🌿 Medium</button>
         <button class="chip" data-mplevel="3">🌳 Hard</button>
       </div>
+      <div class="cell-toggle mp-counts" id="mp-counts" role="group" aria-label="How many questions">
+        <span class="mp-counts-lab">📝 Questions:</span><button class="chip" data-mpcount="5">5</button><button class="chip" data-mpcount="10">10</button><button class="chip" data-mpcount="15">15</button><button class="chip" data-mpcount="20">20</button><button class="chip" data-mpcount="30">30</button><button class="chip" data-mpcount="50">50</button>
+        <button class="chip mp-prog-btn" id="mp-prog-btn" type="button" aria-expanded="false">📈 Progress</button>
+      </div>
+      <div class="mp-prog" id="mp-prog" hidden></div>
     </div>
     <div class="mp-card" id="mp-card">
       <div id="mp-play">
@@ -32013,7 +32029,7 @@ function openDictFolder(){
 
 // ---- Math Practice: random arithmetic and algebra problems ----
 const mp = { mode: "facts", op: "add", alg: "alg1", trig: "mix", level: 1, n: 0, right: 0, streak: 0, results: [], q: null, input: "", tries: 0, done: false, last: "" };
-const MP_ROUND = 10;
+let MP_ROUND = (() => { try { const n = +localStorage.getItem("wordbook-mp-round"); return [5, 10, 15, 20, 30, 50].includes(n) ? n : 10; } catch(e){ return 10; } })();
 const mpR = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const mpPick = a => a[Math.floor(Math.random() * a.length)];
 const mpN = n => n < 0 ? "−" + Math.abs(n) : String(n);                       // shown
@@ -32986,7 +33002,7 @@ function mpNew(){
   }
   let p, guard = 0;
   do { p = mp.mode === "trig" ? makeTrig(mp.trig, mp.level) : mp.mode === "facts" ? makeFacts(mp.op, mp.level) : makeAlg(mp.alg, mp.level); } while(p.key === mp.last && guard++ < 20);
-  mp.last = p.key; mp.q = p; mp.input = ""; mp.tries = 0; mp.done = false;
+  mp.last = p.key; mp.q = p; mp.input = ""; mp.tries = 0; mp.done = false; if(!mp.n && !mp.results.length) mp.t0 = Date.now();
   renderMP();
 }
 function mpFit(){
@@ -32997,7 +33013,7 @@ function mpFit(){
     if(over > 0) window.scrollBy({ top: Math.min(over, r.top - 8), behavior: "smooth" });
   });
 }
-function mpRestart(){ if(mp.mode === "tutor"){ if(typeof vtInit === "function") vtInit(); return; } if(mp.mode === "trig"){ tlInit(); return; } mp.n = 0; mp.right = 0; mp.results = []; $("mp-done").hidden = true; $("mp-play").hidden = false; mpNew(); mpFit(); }
+function mpRestart(){ if(mp.mode === "tutor"){ if(typeof vtInit === "function") vtInit(); return; } if(mp.mode === "trig"){ tlInit(); return; } mp.n = 0; mp.right = 0; mp.results = []; mp.t0 = Date.now(); $("mp-done").hidden = true; $("mp-play").hidden = false; mpNew(); mpFit(); }
 function mpVertical(p){
   // Show vertical column layout for add, sub, mul (not div or algebra)
   if(mp.mode !== "facts") return false;
@@ -33025,7 +33041,7 @@ function renderMP(){
   $("mp-count").textContent = `Problem ${mp.n + 1} of ${MP_ROUND}`;
   const scoreStars = mp.right >= 8 ? "⭐⭐⭐" : mp.right >= 5 ? "⭐⭐" : mp.right >= 2 ? "⭐" : "";
   $("mp-score").textContent = `${scoreStars} ${mp.right}` + (mp.streak >= 2 ? `  🔥×${mp.streak}` : "");
-  $("mp-dots").innerHTML = Array.from({length: MP_ROUND}, (_, i) => `<span class="${i < mp.results.length ? (mp.results[i].ok ? "ok" : "no") : i === mp.n ? "now" : ""}"></span>`).join("");
+  $("mp-dots").classList.toggle("many", MP_ROUND > 20); $("mp-dots").innerHTML = Array.from({length: MP_ROUND}, (_, i) => `<span class="${i < mp.results.length ? (mp.results[i].ok ? "ok" : "no") : i === mp.n ? "now" : ""}"></span>`).join("");
   $("mp-ask").innerHTML = p.ask;
   const ansEl = $("mp-ans");
 
@@ -34073,27 +34089,61 @@ function mpCheck(){
   renderMP();
 }
 function mpFinish(){
-  const r = mp.right;
-  const stars = r >= 9 ? "⭐⭐⭐" : r >= 7 ? "⭐⭐" : r >= 4 ? "⭐" : "💪";
-  const bigEmoji = r === MP_ROUND ? "🏆🎉🌟" : r >= 8 ? "🎊⭐🎈" : r >= 6 ? "🌟💪😊" : r >= 4 ? "😊💡🌱" : "💡🌱🔄";
-  const msgs = r === MP_ROUND ? ["A perfect round! You're amazing! 🏆","Wow — every single one! You're a math superstar! 🌟","100%! 🎉 Try the next level up!"]
-    : r >= 8 ? ["Nearly perfect! So close — great work! 🎊","Awesome score! You really know your math! ⭐","Super job! Try for that perfect score! 💯"]
-    : r >= 6 ? ["Great work! Keep it up! 😊","You're getting better every round! 🌿","Good job! Practice makes perfect! 🌟"]
-    : r >= 4 ? ["Every round makes your brain stronger! 💡","Keep going — you can do it! 🌱","Math skills grow with practice! 🌿"]
+  const r = mp.right, N = mp.results.length || MP_ROUND, f = r / N, rec = mpSaveRound(r, N), prev = mpHistory().filter(h => h.k === rec.k && h !== rec && h.t < rec.t), last = prev[prev.length - 1], best = prev.reduce((m, h) => Math.max(m, h.r / h.n), 0);
+  const cmp = !prev.length ? "Your first round of this kind is saved in 📈 Progress." : f > best ? `🏅 New best for ${rec.lab}! (before: ${Math.round(best * 100)}%)` : last && f > last.r / last.n ? `📈 Better than last time (${Math.round(last.r / last.n * 100)}%)!` : last ? `Last time: ${Math.round(last.r / last.n * 100)}% · Best: ${Math.round(best * 100)}%` : "";
+  const stars = f >= .9 ? "⭐⭐⭐" : f >= .7 ? "⭐⭐" : f >= .4 ? "⭐" : "💪";
+  const bigEmoji = r === N ? "🏆🎉🌟" : f >= .8 ? "🎊⭐🎈" : f >= .6 ? "🌟💪😊" : f >= .4 ? "😊💡🌱" : "💡🌱🔄";
+  const msgs = r === N ? ["A perfect round! You're amazing! 🏆","Wow — every single one! You're a math superstar! 🌟","100%! 🎉 Try the next level up!"]
+    : f >= .8 ? ["Nearly perfect! So close — great work! 🎊","Awesome score! You really know your math! ⭐","Super job! Try for that perfect score! 💯"]
+    : f >= .6 ? ["Great work! Keep it up! 😊","You're getting better every round! 🌿","Good job! Practice makes perfect! 🌟"]
+    : f >= .4 ? ["Every round makes your brain stronger! 💡","Keep going — you can do it! 🌱","Math skills grow with practice! 🌿"]
     : ["Every try makes you smarter! 💡","Don't give up — you're learning! 🌱","Math takes practice — try again! 🔄"];
   const msg = msgs[r % msgs.length];
   const missed = mp.results.filter(x => !x.ok);
   $("mp-play").hidden = true; const d = $("mp-done"); d.hidden = false;
   d.innerHTML = `
     <div class="big" style="font-size:52px;letter-spacing:4px;margin:8px 0 2px;animation:celebratePop .5s cubic-bezier(.2,1.6,.4,1)">${bigEmoji}</div>
-    <h3 style="font-size:clamp(22px,6vw,30px);margin:4px 0">You got <span style="color:var(--grass)">${r}</span> out of ${MP_ROUND}! ${stars}</h3>
-    <p class="cell-intro" style="text-align:center;margin:6px 0 10px">${msg}</p>
+    <h3 style="font-size:clamp(22px,6vw,30px);margin:4px 0">You got <span style="color:var(--grass)">${r}</span> out of ${N}! ${stars}</h3>
+    <p class="mp-done-pct">${Math.round(f * 100)}% right · ${mpDur(rec.s)}</p>
+    <p class="cell-intro" style="text-align:center;margin:6px 0 4px">${msg}</p>
+    ${cmp ? `<p class="mp-done-cmp">${cmp}</p>` : ""}
     ${missed.length ? `<p class="mp-label">Let's practise these again:</p><ul class="mp-missed">${missed.map(m => `<li>${m.q.ask.startsWith("If") ? m.q.ask + " " : ""}${m.q.q.replace("?", "<b>" + mpN(m.q.ans) + "</b>")}${m.q.ask.startsWith("Solve") ? ` → <b>${MPX} = ${mpN(m.q.ans)}</b>` : ""}</li>`).join("")}</ul>` : ""}
-    <div class="mp-row" style="margin-top:10px"><button class="btn mp-go" id="mp-again">🔁 New round</button></div>`;
-  $("mp-again").onclick = mpRestart;
-  speak(`You got ${r} out of ${MP_ROUND}!`, 1);
+    <div class="mp-row" style="margin-top:10px"><button class="btn mp-go" id="mp-again">🔁 New round</button><button class="btn" id="mp-done-prog" type="button">📈 See progress</button></div>`;
+  $("mp-again").onclick = mpRestart; $("mp-done-prog").onclick = () => { mpProgOpen(true); $("mp-prog").scrollIntoView({behavior: "smooth", block: "start"}); };
+  if(!$("mp-prog").hidden) mpProgRender();
+  speak(`You got ${r} out of ${N}!`, 1);
 }
+// ---- round size + progress record (saved on the device and copied to the family account) ----
+function mpHistory(){ try { const h = JSON.parse(localStorage.getItem("wordbook-mp-history") || "[]"); return Array.isArray(h) ? h : []; } catch(e){ return []; } }
+function mpKindLabel(){ const lv = ["", "Easy", "Medium", "Hard"][mp.level] || "";
+  if(mp.mode === "alg") return { k: "alg:" + mp.alg, lab: ({alg1: "Algebra 1", alg2: "Algebra 2", alg3: "Advanced algebra"})[mp.alg] || "Algebra" };
+  if(mp.mode === "trig") return { k: "trig:" + mp.trig, lab: "Trig Lab" };
+  const op = ({add: "Adding", sub: "Subtracting", mul: "Multiplying", div: "Dividing", mix: "Mixed"})[mp.op] || "Math";
+  return { k: `facts:${mp.op}:${mp.level}`, lab: `${op} · ${lv}` }; }
+function mpSaveRound(r, n){ const K = mpKindLabel(), rec = { t: Date.now(), k: K.k, lab: K.lab, n, r, s: Math.max(1, Math.round((Date.now() - (mp.t0 || Date.now())) / 1000)) };
+  const h = mpHistory(); h.push(rec); while(h.length > 300) h.shift(); try { localStorage.setItem("wordbook-mp-history", JSON.stringify(h)); } catch(e){} return rec; }
+function mpDur(sec){ sec = Math.round(sec || 0); return sec < 60 ? `${sec} sec` : `${Math.floor(sec / 60)} min${sec % 60 ? " " + (sec % 60) + " sec" : ""}`; }
+function mpPctCol(f){ return f >= .8 ? "#2e7d32" : f >= .6 ? "#f59e0b" : "#e53e3e"; }
+function mpProgOpen(on){ const P = $("mp-prog"), b = $("mp-prog-btn"); P.hidden = !on; b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-pressed", String(on)); if(on) mpProgRender(); }
+function mpProgRender(){ const P = $("mp-prog"), h = mpHistory();
+  if(!h.length){ P.innerHTML = `<h3 class="mp-prog-h">📈 Progress</h3><p class="mp-prog-empty">No rounds yet. Finish a round and it will be saved here, with the score, the date and how long it took.</p>`; return; }
+  const day = 864e5, now = Date.now(), wk = h.filter(x => now - x.t < 7 * day), sum = a => a.reduce((s, x) => [s[0] + x.r, s[1] + x.n], [0, 0]);
+  const [wr, wn] = sum(wk), [ar, an] = sum(h), recent = h.slice(-12);
+  const kinds = {}; h.forEach(x => { const o = kinds[x.k] || (kinds[x.k] = { lab: x.lab, rounds: 0, r: 0, n: 0, best: 0, first: x.r / x.n, last: 0 }); o.rounds++; o.r += x.r; o.n += x.n; o.best = Math.max(o.best, x.r / x.n); o.last = x.r / x.n; });
+  const fmtD = t => { const d = new Date(t); return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); };
+  P.innerHTML = `<h3 class="mp-prog-h">📈 Progress</h3>
+    <div class="mp-prog-stats"><div><b>${wk.length}</b><span>rounds this week</span></div><div><b>${wn}</b><span>questions this week</span></div><div><b style="color:${wn ? mpPctCol(wr / wn) : "inherit"}">${wn ? Math.round(wr / wn * 100) + "%" : "—"}</b><span>right this week</span></div><div><b>${an}</b><span>questions in all (${h.length} rounds)</span></div></div>
+    <p class="mp-prog-sub">Last ${recent.length} round${recent.length > 1 ? "s" : ""} (% right)</p>
+    <div class="mp-prog-chart" role="img" aria-label="Scores of the last rounds">${recent.map(x => { const f = x.r / x.n; return `<div class="mp-prog-bar" title="${esc(x.lab)}: ${x.r}/${x.n}"><div class="mp-prog-track"><span class="mp-prog-v">${Math.round(f * 100)}%</span><i style="height:${Math.max(4, f * 100)}%;background:${mpPctCol(f)}"></i></div><span class="mp-prog-n">${x.n} q</span></div>`; }).join("")}</div>
+    <p class="mp-prog-sub">By kind of math</p>
+    <div class="mp-prog-kinds">${Object.values(kinds).sort((a, b) => b.rounds - a.rounds).map(o => `<div class="mp-prog-kind"><b>${esc(o.lab)}</b><span>${o.rounds} round${o.rounds > 1 ? "s" : ""} · ${o.n} questions · ${Math.round(o.r / o.n * 100)}% right · best ${Math.round(o.best * 100)}%${o.rounds > 1 ? (o.last > o.first ? " · 📈 improving" : o.last < o.first ? " · keep practising" : "") : ""}</span></div>`).join("")}</div>
+    <details class="mp-prog-list"><summary>All rounds</summary><table><thead><tr><th>When</th><th>Kind</th><th>Score</th><th>Time</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtD(x.t)}</td><td>${esc(x.lab)}</td><td style="color:${mpPctCol(x.r / x.n)}"><b>${x.r}/${x.n}</b> (${Math.round(x.r / x.n * 100)}%)</td><td>${mpDur(x.s)}</td></tr>`).join("")}</tbody></table>
+      <p style="margin:8px 0 0"><button type="button" class="chip" id="mp-prog-clear">🗑️ Clear progress</button></p></details>`;
+  const cb = $("mp-prog-clear"); cb.onclick = () => { if(cb.dataset.sure){ try { localStorage.removeItem("wordbook-mp-history"); } catch(e){} mpProgRender(); } else { cb.dataset.sure = "1"; cb.textContent = "Tap again to delete all rounds"; setTimeout(() => { if(cb.isConnected){ delete cb.dataset.sure; cb.textContent = "🗑️ Clear progress"; } }, 4000); } }; }
+document.querySelectorAll("[data-mpcount]").forEach(b => b.onclick = () => { MP_ROUND = +b.dataset.mpcount; try { localStorage.setItem("wordbook-mp-round", String(MP_ROUND)); } catch(e){} syncMPControls(); mpRestart(); });
+$("mp-prog-btn").onclick = () => mpProgOpen($("mp-prog").hidden);
 function syncMPControls(){
+  document.querySelectorAll("[data-mpcount]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.mpcount === MP_ROUND)));
   document.querySelectorAll("[data-mpmode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mpmode === mp.mode)));
   document.querySelectorAll("[data-mpop]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mpop === mp.op)));
   document.querySelectorAll("[data-mpalg]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mpalg === mp.alg)));
