@@ -619,6 +619,14 @@ body.spelling.own-kb .answer-row #sp-check{display:none}
   #mp-play .mp-side{align-self:center}
   #mp-play .mp-side .mp-pad,#mp-play .mp-side .mp-row{max-width:none}
 }
+.mp-cols{margin:8px auto;text-align:center;overflow-x:auto}
+.mp-coltab{margin:0 auto;border-collapse:separate;border-spacing:6px 2px;font-family:"Fredoka",sans-serif;font-size:30px;font-weight:700}
+.mp-coltab th{font-size:14px;padding:2px 8px;border-radius:8px;background:var(--soft)}
+.mp-coltab td{min-width:34px;text-align:center;line-height:1.15}
+.mp-coltab .mp-carry td,.mp-cmark{font-size:16px;color:#e53e3e;height:18px}
+.mp-coltab .mp-cop{color:var(--ink);font-size:26px}
+.mp-coltab .mp-cans td{border-top:3px solid var(--ink);padding-top:2px}
+.mp-colsteps{text-align:left;display:inline-block;margin:6px auto 2px;padding-left:22px;font-size:16px;line-height:1.5}
 /* ── Scratch Pad ── */
 .mp-scratch{background:var(--paper);border:3px solid var(--line);border-radius:22px;margin:12px auto 4px;max-width:560px;box-shadow:0 4px 0 var(--line);overflow:hidden}
 .mp-scratch-head{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--soft);border-bottom:2px solid var(--line);cursor:pointer;user-select:none}
@@ -33090,6 +33098,53 @@ function mpEmojiCounter(count, emoji, delay0){
   return `<div class="mp-emoji-count">${items}</div>`;
 }
 
+// ---- explaining with the right picture for the size of the numbers ----
+// small numbers (up to 20): a number line with hops; bigger numbers: place-value columns
+function mpNumberLine(n1, n2, add){ const end = add ? n1 + n2 : n1 - n2, lo = Math.min(n1, end), hi = Math.max(n1, end), from = Math.max(0, lo - 1), to = hi + 1, n = to - from, W = Math.max(260, n * 28), x = v => 16 + (v - from) * ((W - 32) / n);
+  let ticks = "", hops = "";
+  for(let v = from; v <= to; v++) ticks += `<line x1="${x(v)}" y1="58" x2="${x(v)}" y2="66" stroke="#1B2A4A" stroke-width="2"/><text x="${x(v)}" y="82" text-anchor="middle" font-size="13" font-weight="${v === n1 || v === end ? 800 : 500}" fill="${v === end ? "#2e7d32" : v === n1 ? "#e53e3e" : "#475569"}">${v}</text>`;
+  for(let i = 0; i < Math.abs(n1 - end); i++){ const a1 = add ? n1 + i : n1 - i, a2 = add ? a1 + 1 : a1 - 1, mx = (x(a1) + x(a2)) / 2;
+    hops += `<path d="M${x(a1)} 56 Q${mx} 24 ${x(a2)} 56" fill="none" stroke="${add ? "#f57c00" : "#7c3aed"}" stroke-width="2.4" stroke-dasharray="70" stroke-dashoffset="70" style="animation:mpHop .35s ${(.25 + i * .22).toFixed(2)}s ease forwards"/>`; }
+  return `<div style="text-align:center;margin:6px 0;overflow-x:auto"><style>@keyframes mpHop{to{stroke-dashoffset:0}}</style>
+    <svg width="${W}" height="92" viewBox="0 0 ${W} 92" style="max-width:100%"><line x1="8" y1="62" x2="${W - 8}" y2="62" stroke="#1B2A4A" stroke-width="3"/>${hops}${ticks}
+      <circle cx="${x(n1)}" cy="62" r="7" fill="#e53e3e"/><circle cx="${x(end)}" cy="62" r="7" fill="#2e7d32"/></svg>
+    <p class="mp-emoji-caption">Start at <b style="color:#e53e3e">${n1}</b>, hop ${add ? "forward" : "back"} <b>${Math.abs(n1 - end)}</b> ${add ? "➡️" : "⬅️"} and land on <b style="color:#2e7d32">${end}</b>!</p></div>`; }
+const MP_PLACES = ["ones", "tens", "hundreds", "thousands", "ten thousands"];
+const MP_PCOL = ["#f57c00", "#2e7d32", "#1d4ed8", "#9333ea", "#be185d"];
+// column-by-column working for adding (with carrying) or subtracting (with borrowing)
+function mpColumns(n1, n2, add){ const big = Math.max(n1, n2), L = String(big).length, top = add ? n1 : Math.max(n1, n2), bot = add ? n2 : Math.min(n1, n2), d = (v, i) => Math.floor(v / Math.pow(10, i)) % 10, steps = [];
+  if(add){ let carry = 0; for(let i = 0; i < L + 1; i++){ const a = d(top, i), b = d(bot, i), sum = a + b + carry; if(i >= L && !sum) break; steps.push({i, a, b, cin: carry, sum, write: sum % 10, cout: sum >= 10 ? 1 : 0}); carry = sum >= 10 ? 1 : 0; } }
+  else { let borrow = 0; for(let i = 0; i < L; i++){ let a = d(top, i) - borrow; const b = d(bot, i), need = a < b; const use = need ? a + 10 : a; steps.push({i, a: d(top, i), b, bin: borrow, need, use, write: use - b}); borrow = need ? 1 : 0; } }
+  return {top, bot, steps, L, swapped: !add && n1 < n2}; }
+function mpSubWords(st, html){ const B = x => html ? `<b>${x}</b>` : x, next = MP_PLACES[st.i + 1];
+  if(st.bin && st.a === 0) return `${st.a} can't lend on its own, so it borrows from the ${next}: it becomes 10, gives 1 away and has 9 left. 9 − ${st.b} = ${B(st.write)}`.replace(/−/g, html ? "−" : "minus");
+  const pre = st.bin ? `${st.a} lent 1, so it's now ${st.a - 1}. ` : "";
+  return (pre + (st.need ? `${st.a - st.bin} is less than ${st.b}, so borrow 10 from the ${next}: ${st.use} − ${st.b} = ${B(st.write)}` : `${st.a - st.bin} − ${st.b} = ${B(st.write)}`)).replace(/−/g, html ? "−" : "minus"); }
+function mpColumnVisual(n1, n2, add){ const C = mpColumns(n1, n2, add), L = Math.max(C.L, add ? C.steps.length : C.L), ans = add ? C.top + C.bot : C.top - C.bot;
+  const cells = (v, show) => Array.from({length: L}, (_, k) => { const i = L - 1 - k, digit = Math.floor(v / Math.pow(10, i)) % 10, lead = v < Math.pow(10, i) && i > 0; return `<td style="color:${MP_PCOL[i]}">${show && !lead ? digit : ""}</td>`; }).join("");
+  const marks = Array.from({length: L}, (_, k) => { const i = L - 1 - k, st = C.steps[i - 1], st0 = C.steps[i];
+    if(add) return `<td class="mp-cmark">${st && st.cout ? "¹" : ""}</td>`;
+    return `<td class="mp-cmark">${st0 && st0.need ? `<s>${st0.a - (st0.bin || 0) < 0 ? "" : ""}</s>+10` : (C.steps[i] && C.steps[i].bin ? "−1" : "")}</td>`; }).join("");
+  const heads = Array.from({length: L}, (_, k) => { const i = L - 1 - k; return `<th style="color:${MP_PCOL[i]}">${["O", "T", "H", "Th", "TTh"][i]}</th>`; }).join("");
+  const lines = C.steps.map(st => { const pl = MP_PLACES[st.i], col = MP_PCOL[st.i];
+    if(add) return `<li><b style="color:${col}">${pl[0].toUpperCase() + pl.slice(1)}:</b> ${st.a} + ${st.b}${st.cin ? " + 1 carried" : ""} = <b>${st.sum}</b>${st.cout ? ` → write <b>${st.write}</b>, carry <b>1</b> to the ${MP_PLACES[st.i + 1]}` : ""}</li>`;
+    return `<li><b style="color:${col}">${pl[0].toUpperCase() + pl.slice(1)}:</b> ${mpSubWords(st, true)}</li>`; }).join("");
+  return `<div class="mp-cols"><table class="mp-coltab" aria-label="Column method"><tr><td></td>${heads}</tr>${add ? `<tr class="mp-carry"><td></td>${marks}</tr>` : ""}<tr><td></td>${cells(C.top, true)}</tr><tr><td class="mp-cop">${add ? "+" : "−"}</td>${cells(C.bot, true)}</tr><tr class="mp-cans"><td></td>${cells(ans, true)}</tr></table>
+    <ol class="mp-colsteps">${lines}</ol><p class="mp-emoji-caption">Start with the <b style="color:${MP_PCOL[0]}">ones</b> on the right, then move left. ${add ? "When a column makes 10 or more, carry the extra ten!" : "If the top number is too small, borrow a ten from the next column!"}</p>${C.swapped ? `<p class="mp-emoji-caption">The second number is bigger, so the answer is below zero: <b>−${ans}</b>.</p>` : ""}</div>`; }
+// a spoken explanation that fits the size of the numbers
+function mpSayColumns(n1, n2, add){ const C = mpColumns(n1, n2, add), ans = add ? C.top + C.bot : C.top - C.bot, P = s => s;
+  const parts = [`Let's line up ${C.top} and ${C.bot} so the ${C.L > 2 ? "ones, tens and hundreds" : "ones and tens"} are in columns. We start with the ones on the right.`];
+  C.steps.forEach(st => { const pl = MP_PLACES[st.i];
+    if(add) parts.push(`${pl[0].toUpperCase() + pl.slice(1)}: ${st.a} plus ${st.b}${st.cin ? " plus the 1 we carried" : ""} makes ${st.sum}.${st.cout ? ` We write ${st.write} and carry 1 to the ${MP_PLACES[st.i + 1]}.` : ""}`);
+    else parts.push(`${pl[0].toUpperCase() + pl.slice(1)}: ${mpSubWords(st, false).replace(/ = /g, " equals ")}.`); });
+  parts.push(`So ${n1} ${add ? "plus" : "minus"} ${n2} equals ${C.swapped ? "minus " : ""}${ans}.`); return parts.join(" "); }
+function mpSayMul(n1, n2, a){ const big = Math.max(n1, n2), small = Math.min(n1, n2);
+  if(big <= 12) return `Imagine ${n1} rows of dots, with ${n2} dots in each row. Count all the dots and you get ${a}. That is why ${n1} times ${n2} equals ${a}.`;
+  const parts = String(big).split("").map((c, i, arr) => +c * Math.pow(10, arr.length - 1 - i)).filter(Boolean);
+  return `${big} is a big number, so let's break it into easy pieces: ${parts.join(" plus ")}. Now times each piece by ${small}: ${parts.map(p => `${p} times ${small} is ${p * small}`).join(", ")}. Add the answers together: ${parts.map(p => p * small).join(" plus ")} makes ${a}. So ${n1} times ${n2} equals ${a}.`; }
+function mpSayDiv(n1, n2, a){ if(a <= 10 && n2 <= 10) return `We have ${n1} things to share equally into ${n2} groups. Each group gets ${a}. That is why ${n1} divided by ${n2} equals ${a}.`;
+  const t = Math.floor(a / 10) * 10, o = a % 10;
+  return `We need to find how many groups of ${n2} fit into ${n1}. ${t ? `${t} groups of ${n2} make ${t * n2}. That leaves ${n1 - t * n2}. ` : ""}${o ? `${o} more groups of ${n2} make ${o * n2}. ` : ""}${t && o ? `${t} plus ${o} is ${a} groups. ` : ""}Check it: ${a} times ${n2} is ${a * n2}. So ${n1} divided by ${n2} equals ${a}.`; }
 function mpVisual(p){
   if(p && p.adv) return "";
   if(!p) return "";
@@ -33258,43 +33313,12 @@ function mpVisual(p){
       </div>
       <p class="mp-emoji-caption"><b>${n1}</b> ${e} shared into <b>${groups}</b> groups = <b style="color:var(--grass)">${a}</b> each!</p>
     </div>`;
-  } else if((isAdd || isSub) && mp.level >= 2){
-    // Place-value blocks for medium/hard addition & subtraction
-    // Shows each number broken into hundreds / tens / ones columns
-    const lv = mp.level;
-    const cols = lv >= 3 ? ["hundreds","tens","ones"] : ["tens","ones"];
-    const places = lv >= 3 ? [100,10,1] : [10,1];
-    const blockColor = ["#FF6B6B","#4ECDC4","#A8E6CF"];
-    const blockEmoji = ["🟥","🟦","🟩"]; // hundreds=red, tens=blue, ones=green
-    // Decompose a number into place-value digits
-    function pvDecomp(v, plcs){ return plcs.map(p => Math.floor(Math.abs(v)/p) % 10); }
-    const d1 = pvDecomp(n1, places), d2 = pvDecomp(n2, places), da = pvDecomp(a, places);
-    // Build a small SVG showing stacked blocks per place value for one number
-    function pvRow(digits, label, color){
-      const cellW=44, cellH=36, gap=6, pad=6;
-      const totalW = digits.length*(cellW+gap)+pad*2-gap;
-      let cells = digits.map((d,i)=>{
-        const x=pad+i*(cellW+gap), barH=Math.max(4, Math.round(d/9*28));
-        return `<rect x="${x}" y="${cellH-barH}" width="${cellW}" height="${barH}" rx="5" fill="${blockColor[i]}" opacity="0.85" style="animation:mv-growup .4s ${(i*0.1).toFixed(1)}s ease both"/>
-          <text x="${x+cellW/2}" y="${cellH+14}" text-anchor="middle" font-size="13" font-weight="bold" fill="${blockColor[i]}">${d}</text>`;
-      }).join("");
-      return `<g><text x="${pad}" y="-4" font-size="12" fill="var(--muted)" font-family="Fredoka,sans-serif">${label}</text>${cells}</g>`;
-    }
-    const rowH=56, svgW=places.length*(44+6)+12-6, svgH=rowH*3+32;
-    const op = isAdd ? "+" : "−";
-    html = `<div style="text-align:center;margin:8px 0;overflow-x:auto">
-      <style>@keyframes mv-growup{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}</style>
-      <svg width="${svgW+20}" height="${svgH}" viewBox="0 0 ${svgW+20} ${svgH}" style="max-width:100%">
-        <g transform="translate(10,18)">${pvRow(d1,n1,"")}</g>
-        <text x="${svgW/2+10}" y="${rowH+22}" text-anchor="middle" font-size="18" font-weight="bold" fill="var(--accent)">${op}</text>
-        <g transform="translate(10,${rowH+32})">${pvRow(d2,n2,"")}</g>
-        <line x1="6" y1="${rowH*2+36}" x2="${svgW+14}" y2="${rowH*2+36}" stroke="var(--ink)" stroke-width="2"/>
-        <g transform="translate(10,${rowH*2+44})">${pvRow(da,a,"")}</g>
-      </svg>
-      <div style="display:flex;gap:10px;justify-content:center;font-size:11px;color:var(--muted);margin:2px 0">
-        ${cols.map((c,i)=>`<span style="color:${blockColor[i]};font-weight:700">${c.charAt(0).toUpperCase()+c.slice(1)}</span>`).join(" · ")}
-      </div>
-    </div>`;
+  } else if((isAdd || isSub) && n1 >= 0 && n2 >= 0 && Math.max(n1, n2, a) <= 20){
+    // small numbers: hop along a number line
+    html = mpNumberLine(n1, n2, isAdd);
+  } else if((isAdd || isSub) && n1 >= 0 && n2 >= 0){
+    // bigger numbers: line the numbers up in place-value columns (hundreds, tens, ones), with carrying or borrowing shown
+    html = mpColumnVisual(n1, n2, isAdd);
   } else if(isMul && mp.level >= 2){
     // Area model for medium/hard multiplication
     // Splits numbers into tens+ones (or hundreds+tens+ones for hard) and draws a rectangle
@@ -33396,13 +33420,15 @@ function mpVerbalExplain(p){
   if(isAlg){
     return `Think of it like a balance scale. Whatever is on the left must equal the right. We solve for x by keeping both sides equal. The answer is x equals ${a}.`;
   } else if(isAdd){
-    return `Start at ${n1} on the number line. Then jump forward ${n2} more steps. You land on ${a}. That is why ${n1} plus ${n2} equals ${a}.`;
+    if(n1 >= 0 && n2 >= 0 && n1 + n2 <= 20) return `Start at ${n1} on the number line. Then jump forward ${n2} more steps. You land on ${a}. That is why ${n1} plus ${n2} equals ${a}.`;
+    return mpSayColumns(n1, n2, true);
   } else if(isSub){
-    return `Start at ${n1} on the number line. Jump back ${n2} steps. You land on ${a}. That is why ${n1} minus ${n2} equals ${a}.`;
+    if(n1 >= 0 && n2 >= 0 && n1 <= 20) return `Start at ${n1} on the number line. Jump back ${n2} steps. You land on ${a}. That is why ${n1} minus ${n2} equals ${a}.`;
+    return mpSayColumns(n1, n2, false);
   } else if(isMul){
-    return `Imagine ${n1} rows of dots, with ${n2} dots in each row. Count all the dots and you get ${a}. That is why ${n1} times ${n2} equals ${a}.`;
+    return mpSayMul(n1, n2, a);
   } else if(isDiv){
-    return `We have ${n1} things to share equally into ${n2} groups. Each group gets ${a}. That is why ${n1} divided by ${n2} equals ${a}.`;
+    return mpSayDiv(n1, n2, a);
   } else {
     return `The answer is ${a}. ${(p.steps&&p.steps.length) ? p.steps[0] : ""}`;
   }
@@ -33471,10 +33497,9 @@ function mpBuildTutorScript(p){
       scripts.push({type:"ask", text:`So <b>${n1}</b> + <b>${n2}</b> = ?`,
         choices: mpChoices(a, p)});
     } else {
-      const h1=Math.floor(n1/100),t1=Math.floor(n1/10)%10,o1=n1%10;
-      const h2=Math.floor(n2/100),t2=Math.floor(n2/10)%10,o2=n2%10;
-      scripts.push({type:"say", text:`Big numbers! Let's go column by column. 📐`});
-      scripts.push({type:"say", text:`Ones: <b>${o1}</b>+<b>${o2}</b>=<b>${o1+o2}</b>. Tens: <b>${t1}</b>+<b>${t2}</b>. Hundreds: <b>${h1}</b>+<b>${h2}</b>.`});
+      scripts.push({type:"say", text:`Big numbers! Let's line them up in columns and go one column at a time, starting with the <b>ones</b>. 📐`});
+      mpColumns(n1, n2, true).steps.forEach(st => { const pl = MP_PLACES[st.i];
+        scripts.push({type:"say", text:`<b style="color:${MP_PCOL[st.i]}">${pl[0].toUpperCase() + pl.slice(1)}:</b> ${st.a} + ${st.b}${st.cin ? " + 1 carried" : ""} = <b>${st.sum}</b>${st.cout ? ` → write <b>${st.write}</b> and carry <b>1</b> to the ${MP_PLACES[st.i + 1]}! 🎒` : " ✏️"}`}); });
       scripts.push({type:"ask", text:`What is <b>${n1}</b> + <b>${n2}</b>?`,
         choices: mpChoices(a, p)});
     }
@@ -33488,15 +33513,13 @@ function mpBuildTutorScript(p){
       scripts.push({type:"ask", text:`So <b>${n1}</b> − <b>${n2}</b> = ?`,
         choices: mpChoices(a, p)});
     } else {
-      const t1=Math.floor(n1/10),o1=n1%10,t2=Math.floor(n2/10),o2=n2%10;
-      const borrow = o1 < o2;
-      scripts.push({type:"say", text:`Let's subtract column by column! 🧮`});
-      scripts.push({type:"ask", text:`Look at the ones: <b>${o1}</b> − <b>${o2}</b>. Do we need to borrow from the tens?`,
-        choices:[{label:"Yes, borrow! 🤝", correct:borrow, reply: borrow?"Correct! "+o1+" is less than "+o2+", so we borrow.":"Actually no need — "+o1+" ≥ "+o2+"!"},
-                 {label:"No borrow 🙅", correct:!borrow, reply: !borrow?"Right! "+o1+" ≥ "+o2+" so we're good.":"We need to borrow since "+o1+" < "+o2+"!"}]});
-      scripts.push({type:"say", text: borrow
-        ? `After borrowing: <b>${o1+10}</b>−<b>${o2}</b>=<b>${o1+10-o2}</b> (ones). Tens: <b>${t1-1}</b>−<b>${t2}</b>=<b>${t1-1-t2}</b>.`
-        : `Ones: <b>${o1}</b>−<b>${o2}</b>=<b>${o1-o2}</b>. Tens: <b>${t1}</b>−<b>${t2}</b>=<b>${t1-t2}</b>.`});
+      const C = mpColumns(n1, n2, false), first = C.steps[0];
+      scripts.push({type:"say", text:`Let's subtract column by column, starting with the <b>ones</b>! 🧮`});
+      scripts.push({type:"ask", text:`Look at the ones: <b>${first.a}</b> − <b>${first.b}</b>. Do we need to borrow a ten?`,
+        choices:[{label:"Yes, borrow! 🤝", correct:first.need, reply: first.need?`Correct! ${first.a} is less than ${first.b}, so we borrow 10.`:`Actually no need — ${first.a} is bigger than or equal to ${first.b}!`},
+                 {label:"No borrow 🙅", correct:!first.need, reply: !first.need?`Right! ${first.a} is big enough, so no borrowing.`:`We need to borrow, because ${first.a} is less than ${first.b}!`}]});
+      C.steps.forEach(st => { const pl = MP_PLACES[st.i];
+        scripts.push({type:"say", text:`<b style="color:${MP_PCOL[st.i]}">${pl[0].toUpperCase() + pl.slice(1)}:</b> ${mpSubWords(st, true)}`}); });
       scripts.push({type:"ask", text:`So <b>${n1}</b> − <b>${n2}</b> = ?`,
         choices: mpChoices(a, p)});
     }
@@ -33507,6 +33530,11 @@ function mpBuildTutorScript(p){
                {label:`Add ${n1} + ${n2}`, correct:false, reply:`Not quite — × means groups, not just adding once!`}]});
     if(n1 <= 12 && n2 <= 12){
       scripts.push({type:"say", text:`Think of it as <b>${n2} groups</b> of <b>${n1}</b>. Total = <b>${a}</b>! 🌟`});
+    } else {
+      const big = Math.max(n1, n2), small = Math.min(n1, n2), parts = String(big).split("").map((c, i, arr) => +c * Math.pow(10, arr.length - 1 - i)).filter(Boolean);
+      scripts.push({type:"say", text:`${big} is big, so let's <b>break it apart</b>: ${parts.map(x => `<b>${x}</b>`).join(" + ")} 🔨`});
+      scripts.push({type:"say", text:parts.map(x => `${x} × ${small} = <b>${x * small}</b>`).join("<br>")});
+      scripts.push({type:"say", text:`Now add them up: ${parts.map(x => x * small).join(" + ")} = <b>${a}</b> 🎉`});
     }
     scripts.push({type:"ask", text:`<b>${n1} × ${n2}</b> = ?`,
       choices: mpChoices(a, p)});
