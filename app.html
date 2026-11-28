@@ -607,7 +607,7 @@ body.spelling.own-kb .answer-row #sp-check{display:none}
 /* math practice uses the whole width on tablets and computers: problem on the left, number pad on the right */
 @media (min-width:760px){
   #view-math .mp-modes,#view-math .mp-opts,#view-math .mp-card,#view-math .rmfc,#view-math .mp-ask-box,#view-math .mp-tip,#view-math .mp-scratch:not(.docked){max-width:none}
-  #view-math .mp-modes{grid-template-columns:repeat(3,1fr)}
+  #view-math .mp-modes{grid-template-columns:repeat(4,1fr)}
   #view-math .mp-card{padding:16px 22px 20px}
   #view-math .mp-steps,#view-math .mp-tutor{max-width:640px}
   #view-math .rmfc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:720px;margin-left:auto;margin-right:auto}
@@ -628,6 +628,7 @@ body.spelling.own-kb .answer-row #sp-check{display:none}
 .mp-coltab .mp-cans td{border-top:3px solid var(--ink);padding-top:2px}
 .mp-colsteps{text-align:left;display:inline-block;margin:6px auto 2px;padding-left:22px;font-size:16px;line-height:1.5}
 .mp-explain-big{display:block;margin:4px auto 8px;font-size:17px;padding:8px 18px;background:var(--grass);color:#fff;border:3px solid var(--line)}
+.mp-mode-vt{background:linear-gradient(135deg,#ede9fe,#dbeafe)}
 /* ── Scratch Pad ── */
 .mp-scratch{background:var(--paper);border:3px solid var(--line);border-radius:22px;margin:12px auto 4px;max-width:560px;box-shadow:0 4px 0 var(--line);overflow:hidden}
 .mp-scratch-head{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--soft);border-bottom:2px solid var(--line);cursor:pointer;user-select:none}
@@ -3427,6 +3428,7 @@ window.MWB_TRIAL_DAYS = 14;
       <button class="mp-mode" data-mpmode="facts" aria-pressed="true">➕ ➖ ✖️ ➗<small>Add, subtract, multiply, divide</small></button>
       <button class="mp-mode" data-mpmode="alg" aria-pressed="false">🔤 Algebra<small>Find the missing <i>x</i></small></button>
       <button class="mp-mode" data-mpmode="trig" aria-pressed="false">📐 Trig Lab<small>Unit circle, graphs, equations</small></button>
+      <button class="mp-mode mp-mode-vt" id="mp-voice-tutor" type="button">🎙️ Voice Tutor<small>Talk it through with the AI tutor</small></button>
     </div>
     <div class="vt" id="vt" data-tab="tutor" hidden>
       <div class="vt-tabs" role="tablist" aria-label="AI Tutor sections">
@@ -34002,7 +34004,8 @@ function openAdvMath(){ showView("math", "folders"); const v = $("view-math"); v
   $("vt").hidden = false; window.scrollTo(0, 0); vtInit(); try { vtLiveInit(); } catch(e){} }
 function openMath(){ const v = $("view-math"); v.classList.remove("adv"); v.querySelector(".cell-head h2").textContent = "🧮 Math Practice"; $("math-back").setAttribute("aria-label", "Back to the Math folder"); if(mp.mode === "tutor") mp.mode = "facts";
   showView("math", "folders"); syncMPControls(); if(mp.mode === "trig") tlInit(); else if(!mp.q || !$("mp-done").hidden) mpRestart(); else renderMP(); }
-$("math-back").onclick = () => { if($("view-math").classList.contains("adv")){ try { vtMicStop(); stopAll(); } catch(e){} $("view-math").classList.remove("adv"); $("vt").hidden = true; openFolders(); } else openFolder("group:Math"); };
+$("math-back").onclick = () => { if($("view-math").classList.contains("adv")){ try { vtMicStop(); stopAll(); } catch(e){} $("view-math").classList.remove("adv"); $("vt").hidden = true; if(window.__vtFromPractice){ window.__vtFromPractice = false; openMath(); window.scrollTo(0, 0); } else openFolders(); } else openFolder("group:Math"); };
+$("mp-voice-tutor").onclick = () => { window.__vtFromPractice = true; openAdvMath(); $("math-back").setAttribute("aria-label", "Back to Math Practice"); };
 
 const BOOK_LIBS = {pdf: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs", worker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs", zip: "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"};
 // the same reader files are also kept with the app itself (vendor/), which is tried first: it doesn't depend on another website being reachable
