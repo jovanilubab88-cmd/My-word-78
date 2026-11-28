@@ -33086,12 +33086,12 @@ function renderMP(){
       ansEl.textContent = mp.input || "?"; ansEl.className = "mp-ans" + (mp.input ? "" : " empty") + (mp.done ? " right" : "");
     }
   }
-  if(!mp.done){ $("mp-fb").textContent = ""; $("mp-fb").className = "mp-fb"; $("mp-steps").hidden = true; }
+  if(!mp.done && !mp.tries){ $("mp-fb").textContent = ""; $("mp-fb").className = "mp-fb"; $("mp-steps").hidden = true; }
   $("mp-go").textContent = mp.done ? (mp.n + 1 >= MP_ROUND ? "See my score ›" : "Next problem ›") : "Check";
   // Auto visual hint: show for easy & medium levels in facts mode (gives kids a picture to think with)
   const autoViz = $("mp-auto-viz");
   if(autoViz){
-    if(mp.mode === "facts" && mp.level <= 2 && !mp.done){
+    if(false){ // the worked picture gives the answer away, so it only comes with the help after a wrong try (or 💡)
       const vizHtml = mpVisual(p);
       if(vizHtml){ autoViz.innerHTML = vizHtml; autoViz.hidden = false; }
       else autoViz.hidden = true;
@@ -33114,7 +33114,7 @@ function mpTrigPick(choice){
     fb.textContent = mpPick(["Correct! 🎉","You got it! 🌟","Awesome! 🙌","Nailed it! 💯","Great thinking! 🧠"]) + (mp.streak >= 3 ? ` ${mp.streak} in a row!` : "");
     fb.className = "mp-fb ok"; speak("Correct!", 1); celebrate($("mp-trig-choices"));
   } else {
-    mpTryAgain(fb);
+    mpTryAgain(fb); mpShowSteps();
   }
   renderMP();
 }
@@ -34067,7 +34067,7 @@ function mpCheck(){
     mpShowSteps();
   } else {
     mpTryAgain(fb, p.altAns !== undefined ? ` (This problem has two solutions — try either one!)` : "");
-    mp.input = ""; mpSetAnsClass("mp-ans wrong"); setTimeout(() => { if(!mp.done) mpSetAnsClass("mp-ans"); }, 400);
+    mp.input = ""; mpShowSteps(); renderMP(); mpSetAnsClass("mp-ans wrong"); setTimeout(() => { if(!mp.done) mpSetAnsClass("mp-ans"); }, 400);
     return;
   }
   renderMP();
