@@ -627,6 +627,43 @@ body.spelling.own-kb .answer-row #sp-check{display:none}
 .mp-coltab .mp-cop{color:var(--ink);font-size:26px}
 .mp-coltab .mp-cans td{border-top:3px solid var(--ink);padding-top:2px}
 .mp-colsteps{text-align:left;display:inline-block;margin:6px auto 2px;padding-left:22px;font-size:16px;line-height:1.5}
+.mpm{margin:6px auto;padding:10px 8px;border:3px solid var(--line);border-radius:18px;background:var(--paper);text-align:center;max-width:100%;overflow:hidden}
+.mpm-box{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow-x:auto}
+.mpm-cap{font-size:18px;font-weight:600;margin:6px 4px 2px;min-height:28px;line-height:1.35}
+.mpm-in{animation:mpmIn .35s ease both}
+@keyframes mpmIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mpm-dots{display:flex;justify-content:center;gap:5px;margin:4px 0}.mpm-dots i{width:9px;height:9px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}.mpm-dots i.on{background:var(--grass)}
+.mpm-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px}
+.mpm-line{position:relative;width:100%}
+.mpm-frog{position:absolute;top:30%;font-size:30px;transform:translate(-50%,-50%);transition:left .45s ease;pointer-events:none;line-height:1;white-space:nowrap}
+.mpm-jump{animation:mpmJump .45s ease}
+@keyframes mpmJump{0%,100%{margin-top:0}45%{margin-top:-30px}}
+.mpm-pop,.mpm-drop{animation:mpmPop .45s cubic-bezier(.3,1.6,.5,1) both;display:inline-block}
+@keyframes mpmPop{from{opacity:0;transform:translateY(-18px) scale(.4)}to{opacity:1;transform:none}}
+.mpm-arc{stroke-dasharray:80;stroke-dashoffset:80;animation:mpmArc .4s ease forwards}@keyframes mpmArc{to{stroke-dashoffset:0}}
+.mpm-num{animation:mpmIn .3s .2s both}
+.mpm-glow{animation:mpmGlow 1s ease 2}@keyframes mpmGlow{50%{filter:drop-shadow(0 0 6px #facc15);transform:scale(1.06)}}
+.mpm-tab{opacity:0;transition:opacity .4s}.mpm-tab.mpm-in{opacity:1}
+.mpm-tab td{border-radius:10px;transition:background .3s}.mpm-tab td.mpm-on{background:color-mix(in srgb,#facc15 35%,transparent)}
+.mpm-ans td{border-top:3px solid var(--line);height:38px}
+.mpm-op{font-size:26px}.mpm-ph{font-size:13px;padding:2px 6px;border-radius:8px;background:var(--soft)}
+.mpm-mark td{font-size:16px;height:20px;color:#e53e3e}
+.mpm-fly{display:inline-block;animation:mpmFly .6s ease both;font-weight:800}@keyframes mpmFly{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.mpm-lend{animation:mpmShake .4s ease}@keyframes mpmShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.mpm-x{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#e53e3e;opacity:.45;transition:opacity .3s}
+.mpm-bubble{font-size:20px;font-weight:700;padding:4px 14px;border-radius:999px;background:color-mix(in srgb,#facc15 30%,var(--paper));border:2px solid var(--line);margin-top:6px}
+.mpm-colwrap{display:flex;flex-direction:column;align-items:center}
+.mpm-grid{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.mpm-grow{display:flex;align-items:center;gap:2px;font-size:22px;opacity:0;transform:translateX(-20px);transition:opacity .35s,transform .35s}.mpm-grow.mpm-in{opacity:1;transform:none;animation:none}
+.mpm-gcount{min-width:30px;font-size:14px;font-weight:800;color:var(--grass);text-align:right;margin-right:6px}
+.mpm-area{display:flex;width:min(520px,100%);gap:4px}.mpm-piece{border:3px solid;border-radius:12px;padding:10px 4px;min-height:84px;opacity:0;transform:scale(.6);transition:opacity .35s,transform .35s;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.mpm-piece.mpm-in{opacity:1;transform:none;animation:none}.mpm-piece.mpm-on{box-shadow:0 0 0 3px #facc15}.mpm-pt{font-size:15px;font-weight:700}.mpm-pv{font-size:22px;font-weight:800;min-height:28px}
+.mpm-sum{font-size:22px;font-weight:700;min-height:30px}
+.mpm-pile{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:20px;max-width:420px}
+.mpm-groups{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.mpm-grp{position:relative;min-width:64px;min-height:64px;max-width:120px;border:3px dashed var(--line);border-radius:50%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;padding:14px 8px 8px;font-size:18px}
+.mpm-grp .mpm-gcount{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 6px;border-radius:8px;margin:0;min-width:0;text-align:center}
+.mpm-chunk{display:flex;flex-direction:column;gap:8px;align-items:center}.mpm-left{font-size:18px}.mpm-left b{display:inline-block}.mpm-bars{display:flex;flex-direction:column;gap:6px}.mpm-bar{border:3px solid;border-radius:12px;padding:6px 14px;font-size:18px}
+@media (prefers-reduced-motion:reduce){.mpm *{animation-duration:.01s!important;transition-duration:.01s!important}}
 .mp-explain-big{display:block;margin:4px auto 8px;font-size:17px;padding:8px 18px;background:var(--grass);color:#fff;border:3px solid var(--line)}
 .mp-mode-vt{background:linear-gradient(135deg,#ede9fe,#dbeafe)}
 /* ── Scratch Pad ── */
@@ -33134,6 +33171,110 @@ function mpColumnVisual(n1, n2, add){ const C = mpColumns(n1, n2, add), L = Math
     return `<li><b style="color:${col}">${pl[0].toUpperCase() + pl.slice(1)}:</b> ${mpSubWords(st, true)}</li>`; }).join("");
   return `<div class="mp-cols"><table class="mp-coltab" aria-label="Column method"><tr><td></td>${heads}</tr>${add ? `<tr class="mp-carry"><td></td>${marks}</tr>` : ""}<tr><td></td>${cells(C.top, true)}</tr><tr><td class="mp-cop">${add ? "+" : "−"}</td>${cells(C.bot, true)}</tr><tr class="mp-cans"><td></td>${cells(ans, true)}</tr></table>
     <ol class="mp-colsteps">${lines}</ol><p class="mp-emoji-caption">Start with the <b style="color:${MP_PCOL[0]}">ones</b> on the right, then move left. ${add ? "When a column makes 10 or more, carry the extra ten!" : "If the top number is too small, borrow a ten from the next column!"}</p>${C.swapped ? `<p class="mp-emoji-caption">The second number is bigger, so the answer is below zero: <b>−${ans}</b>.</p>` : ""}</div>`; }
+// ---- explaining with motion: the picture moves one step at a time while the AI voice explains each step ----
+const MPM = {tok: 0};
+function mpmVoiceOn(){ try { return localStorage.getItem("wordbook-mpm-voice") !== "0"; } catch(e){ return true; } }
+function mpmSpeaking(){ try { if(AI_AUDIO && AI_AUDIO.__speaking && !AI_AUDIO.paused) return true; } catch(e){} try { return !!(window.speechSynthesis && speechSynthesis.speaking); } catch(e){ return false; } }
+// which moving picture fits this problem (null = no motion for it)
+function mpmPlan(p){ if(!p || p.adv || mp.mode === "alg") return null;
+  const q = String(p.q || ""), a = Number(p.ans), nums = (q.match(/\d+/g) || []).map(Number), n1 = nums[0], n2 = nums[1];
+  if(nums.length < 2 || !isFinite(a)) return null;
+  if(q.includes("+") && n1 + n2 === a) return n1 + n2 <= 20 ? {k: "line", n1, n2, add: true, a} : {k: "cols", n1, n2, add: true, a};
+  if((q.includes("−") || q.includes("-")) && n1 - n2 === a) return (n1 <= 20 && n2 <= 20) ? {k: "line", n1, n2, add: false, a} : {k: "cols", n1, n2, add: false, a};
+  if(q.includes("×") && n1 * n2 === a) return (n1 <= 10 && n2 <= 10) ? {k: "dots", n1, n2, a} : (n1 * n2 < 100000 ? {k: "area", n1, n2, a} : null);
+  if(q.includes("÷") && n2 && n1 / n2 === a) return (n1 <= 40 && n2 <= 8) ? {k: "share", n1, n2, a} : (n2 > 0 ? {k: "chunk", n1, n2, a} : null);
+  return null; }
+function mpmBuild(P, st){ const T = mpEmojiTheme(String(mp.q && mp.q.q || "").split("").reduce((s, c) => s + c.charCodeAt(0), 0)), S = [];
+  const cap = st.querySelector(".mpm-cap"), box = st.querySelector(".mpm-box");
+  if(P.k === "line"){ const end = P.a, lo = Math.min(P.n1, end, 0 > end ? end : P.n1), hi = Math.max(P.n1, end), from = Math.min(lo, Math.max(0, lo - 1)), to = hi + 1, n = to - from, W = Math.max(300, n * 30), X = v => 16 + (v - from) * ((W - 32) / n), pc = v => (X(v) / W * 100).toFixed(2) + "%", col = P.add ? "#f57c00" : "#7c3aed";
+    let ticks = ""; for(let v = from; v <= to; v++) ticks += `<line x1="${X(v)}" y1="74" x2="${X(v)}" y2="84" stroke="#1B2A4A" stroke-width="2"/><text x="${X(v)}" y="102" text-anchor="middle" font-size="14" font-weight="${v === P.n1 || v === end ? 800 : 500}" fill="${v === P.n1 ? "#e53e3e" : "#475569"}" data-v="${v}">${v}</text>`;
+    box.innerHTML = `<div class="mpm-line" style="max-width:${W}px"><svg viewBox="0 0 ${W} 110" width="100%"><line x1="6" y1="79" x2="${W - 6}" y2="79" stroke="#1B2A4A" stroke-width="3"/><g class="mpm-hops"></g>${ticks}</svg><span class="mpm-frog" style="left:${pc(P.n1)};opacity:0">🐸</span></div>`;
+    const frog = box.querySelector(".mpm-frog"), hops = box.querySelector(".mpm-hops"), steps = Math.abs(P.n1 - end), gap = steps > 12 ? 380 : 560;
+    S.push({say: `Start at ${P.n1} on the number line.`, show: `Start at <b style="color:#e53e3e">${P.n1}</b>`, run(){ frog.style.opacity = 1; frog.classList.add("mpm-pop"); }, dur: 900});
+    if(steps) S.push({say: `Now hop ${P.add ? "forward" : "back"} ${steps}. ${Array.from({length: steps}, (_, i) => i + 1).join(", ")}.`, show: `Hop ${P.add ? "forward ➡️" : "back ⬅️"} <b>${steps}</b>`, dur: steps * gap + 300,
+      async run(sleep){ for(let i = 0; i < steps; i++){ const a1 = P.add ? P.n1 + i : P.n1 - i, a2 = P.add ? a1 + 1 : a1 - 1, mx = (X(a1) + X(a2)) / 2;
+        hops.insertAdjacentHTML("beforeend", `<path d="M${X(a1)} 70 Q${mx} 34 ${X(a2)} 70" fill="none" stroke="${col}" stroke-width="2.6" class="mpm-arc"/><text x="${mx}" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="${col}" class="mpm-num">${i + 1}</text>`);
+        frog.classList.remove("mpm-jump"); void frog.offsetWidth; frog.classList.add("mpm-jump"); frog.style.left = pc(a2); await sleep(gap); } }});
+    S.push({say: `We land on ${end}. So ${P.n1} ${P.add ? "plus" : "minus"} ${P.n2} equals ${end}.`, show: `Land on <b style="color:#2e7d32">${end}</b> 🎉 &nbsp; ${P.n1} ${P.add ? "+" : "−"} ${P.n2} = <b>${end}</b>`,
+      run(){ const t = box.querySelector(`text[data-v="${end}"]`); if(t){ t.setAttribute("fill", "#2e7d32"); t.setAttribute("font-weight", "800"); t.classList.add("mpm-glow"); } frog.classList.remove("mpm-jump"); void frog.offsetWidth; frog.classList.add("mpm-jump"); }, dur: 1100});
+  }
+  if(P.k === "cols"){ const C = mpColumns(P.n1, P.n2, P.add), ans = P.add ? C.top + C.bot : C.top - C.bot, L = Math.max(C.L, P.add ? C.steps.length : C.L), d = (v, i) => Math.floor(v / Math.pow(10, i)) % 10, lead = (v, i) => v < Math.pow(10, i) && i > 0;
+    const row = (cls, f) => `<tr class="${cls}"><td class="mpm-op">${cls === "mpm-bot" ? (P.add ? "+" : "−") : ""}</td>${Array.from({length: L}, (_, k) => { const i = L - 1 - k; return `<td data-i="${i}" style="color:${MP_PCOL[i]}">${f(i)}</td>`; }).join("")}</tr>`;
+    box.innerHTML = `<div class="mpm-colwrap"><table class="mp-coltab mpm-tab">${row("mpm-head", i => `<span class="mpm-ph">${["O", "T", "H", "Th", "TTh"][i]}</span>`)}${row("mpm-mark", () => "")}${row("mpm-top", i => lead(C.top, i) ? "" : `<span class="mpm-dg">${d(C.top, i)}</span>`)}${row("mpm-bot", i => lead(C.bot, i) ? "" : `<span class="mpm-dg">${d(C.bot, i)}</span>`)}${row("mpm-ans", () => "")}</table><div class="mpm-bubble" hidden></div></div>`;
+    const cell = (r, i) => box.querySelector(`.${r} td[data-i="${i}"]`), bub = box.querySelector(".mpm-bubble"), on = i => box.querySelectorAll("td[data-i]").forEach(td => td.classList.toggle("mpm-on", +td.dataset.i === i));
+    const say1 = (P.add ? "plus" : "minus");
+    S.push({say: `Let's line up ${C.top} and ${C.bot}, ones under ones and tens under tens. We always start with the ones, on the right.`, show: `Line them up: <b style="color:${MP_PCOL[0]}">ones</b> under ones, <b style="color:${MP_PCOL[1]}">tens</b> under tens`, run(){ box.querySelector(".mpm-tab").classList.add("mpm-in"); }, dur: 1400});
+    C.steps.forEach(s => { const pl = MP_PLACES[s.i], Pl = pl[0].toUpperCase() + pl.slice(1);
+      if(P.add) S.push({say: `${Pl}: ${s.a} plus ${s.b}${s.cin ? " plus the 1 we carried" : ""} makes ${s.sum}.${s.cout ? ` Write ${s.write}, and carry 1 to the ${MP_PLACES[s.i + 1]}.` : ` Write ${s.write}.`}`,
+        show: `<b style="color:${MP_PCOL[s.i]}">${Pl}:</b> ${s.a} + ${s.b}${s.cin ? " + 1" : ""} = <b>${s.sum}</b>`, dur: s.cout ? 2200 : 1500,
+        async run(sleep){ on(s.i); bub.hidden = false; bub.innerHTML = `${s.a} + ${s.b}${s.cin ? ` + <span style="color:#e53e3e">1</span>` : ""} = <b>${s.sum}</b>`; await sleep(700);
+          const c = cell("mpm-ans", s.i); if(c) c.innerHTML = `<span class="mpm-drop">${s.i >= C.L && !s.a && !s.b ? s.sum : s.write}</span>`;
+          if(s.cout){ await sleep(500); const m = cell("mpm-mark", s.i + 1); if(m) m.innerHTML = `<span class="mpm-fly">1</span>`; } }});
+      else S.push({say: `${Pl}: ${mpSubWords(s, false).replace(/ = /g, " equals ")}.`, show: `<b style="color:${MP_PCOL[s.i]}">${Pl}:</b> ${mpSubWords(s, true)}`, dur: s.need ? 2400 : 1500,
+        async run(sleep){ on(s.i); bub.hidden = false; const t = cell("mpm-top", s.i), nx = C.steps[s.i + 1];
+          if(s.need){ const nb = cell("mpm-top", s.i + 1), nm = cell("mpm-mark", s.i + 1), me = cell("mpm-mark", s.i);
+            bub.innerHTML = `${s.a - s.bin} is less than ${s.b} → borrow a ten!`;
+            if(nb){ nb.classList.add("mpm-lend"); const dg = nb.querySelector(".mpm-dg"); if(dg) dg.classList.add("mpm-x"); } if(nm && nx && nx.a > 0) nm.innerHTML = `<span class="mpm-fly">${nx.a - 1}</span>`; await sleep(700);
+            if(t){ const dg = t.querySelector(".mpm-dg"); if(dg) dg.classList.add("mpm-x"); } if(me) me.innerHTML = `<span class="mpm-fly" style="color:#2e7d32">${s.use}</span>`; await sleep(600); }
+          bub.innerHTML = `${s.need ? s.use : s.a - s.bin} − ${s.b} = <b>${s.write}</b>`; await sleep(500);
+          const c = cell("mpm-ans", s.i), leadZero = s.i > 0 && s.i === C.L - 1 && !s.write && ans < Math.pow(10, s.i); if(c && !leadZero) c.innerHTML = `<span class="mpm-drop">${s.write}</span>`; }}); });
+    S.push({say: `So ${P.n1} ${say1} ${P.n2} equals ${ans}.`, show: `${P.n1} ${P.add ? "+" : "−"} ${P.n2} = <b>${ans}</b> 🎉`, run(){ on(-1); bub.hidden = true; box.querySelector(".mpm-ans").classList.add("mpm-glow"); }, dur: 1200});
+  }
+  if(P.k === "dots"){ const e = T[0];
+    box.innerHTML = `<div class="mpm-grid">${Array.from({length: P.n1}, (_, r) => `<div class="mpm-grow" data-r="${r}"><span class="mpm-gcount"></span>${Array.from({length: P.n2}, () => `<span class="mpm-it">${e}</span>`).join("")}</div>`).join("")}</div>`;
+    const gap = P.n1 > 6 ? 650 : 850;
+    S.push({say: `${P.n1} times ${P.n2} means ${P.n1} rows, with ${P.n2} in each row.`, show: `<b>${P.n1}</b> rows of <b>${P.n2}</b>`, dur: 1000, run(){} });
+    S.push({say: `Let's count by ${P.n2}s. ${Array.from({length: P.n1}, (_, r) => (r + 1) * P.n2).join(", ")}.`, show: `Count by <b>${P.n2}</b>s`, dur: P.n1 * gap + 200,
+      async run(sleep){ for(let r = 0; r < P.n1; r++){ const g = box.querySelector(`[data-r="${r}"]`); g.classList.add("mpm-in"); g.querySelector(".mpm-gcount").textContent = (r + 1) * P.n2; await sleep(gap); } }});
+    S.push({say: `That's ${P.a} altogether. So ${P.n1} times ${P.n2} equals ${P.a}.`, show: `${P.n1} × ${P.n2} = <b>${P.a}</b> 🎉`, dur: 1100, run(){ box.querySelector(".mpm-grid").classList.add("mpm-glow"); }});
+  }
+  if(P.k === "area"){ const big = Math.max(P.n1, P.n2), small = Math.min(P.n1, P.n2), parts = String(big).split("").map((c, i, arr) => +c * Math.pow(10, arr.length - 1 - i)).filter(Boolean), tot = parts.reduce((s, x) => s + x, 0) || 1;
+    box.innerHTML = `<div class="mpm-area">${parts.map((x, i) => `<div class="mpm-piece" data-p="${i}" style="flex:${Math.max(1.2, x / tot * 4)};background:color-mix(in srgb,${MP_PCOL[parts.length - 1 - i]} 18%,var(--paper));border-color:${MP_PCOL[parts.length - 1 - i]}"><div class="mpm-pt">${x} × ${small}</div><div class="mpm-pv"></div></div>`).join("")}</div><div class="mpm-sum"></div>`;
+    S.push({say: `${big} is a big number, so let's break it into easy pieces: ${parts.join(" plus ")}.`, show: `Break <b>${big}</b> into ${parts.map(x => `<b>${x}</b>`).join(" + ")}`, dur: 1400, async run(sleep){ for(const el of box.querySelectorAll(".mpm-piece")){ el.classList.add("mpm-in"); await sleep(300); } }});
+    parts.forEach((x, i) => S.push({say: `${x} times ${small} is ${x * small}.`, show: `${x} × ${small} = <b>${x * small}</b>`, dur: 1100, run(){ const el = box.querySelector(`[data-p="${i}"]`); el.classList.add("mpm-on"); el.querySelector(".mpm-pv").innerHTML = `<span class="mpm-drop">${x * small}</span>`; }}));
+    S.push({say: `Now add the answers: ${parts.map(x => x * small).join(" plus ")} makes ${P.a}. So ${P.n1} times ${P.n2} equals ${P.a}.`, show: `Add the pieces: ${P.n1} × ${P.n2} = <b>${P.a}</b> 🎉`, dur: 1400, run(){ const s = box.querySelector(".mpm-sum"); s.innerHTML = `${parts.map(x => x * small).join(" + ")} = <b class="mpm-drop">${P.a}</b>`; s.classList.add("mpm-glow"); }});
+  }
+  if(P.k === "share"){ const e = T[0];
+    box.innerHTML = `<div class="mpm-pile">${Array.from({length: P.n1}, (_, i) => `<span class="mpm-it" data-k="${i}">${e}</span>`).join("")}</div><div class="mpm-groups">${Array.from({length: P.n2}, (_, g) => `<div class="mpm-grp" data-g="${g}"><span class="mpm-gcount">0</span></div>`).join("")}</div>`;
+    const gap = P.n1 > 20 ? 170 : 260;
+    S.push({say: `We have ${P.n1} to share equally into ${P.n2} groups.`, show: `Share <b>${P.n1}</b> into <b>${P.n2}</b> equal groups`, dur: 1100, run(){} });
+    S.push({say: `Give one to each group, again and again, until they are all shared.`, show: `One for each group… 🔄`, dur: P.n1 * gap + 300,
+      async run(sleep){ for(let k = 0; k < P.n1; k++){ const g = box.querySelector(`[data-g="${k % P.n2}"]`), it = box.querySelector(`.mpm-pile [data-k="${k}"]`); if(it) it.style.visibility = "hidden";
+        g.insertAdjacentHTML("beforeend", `<span class="mpm-it mpm-drop">${e}</span>`); g.querySelector(".mpm-gcount").textContent = Math.floor(k / P.n2) + 1; await sleep(gap); } box.querySelector(".mpm-pile").style.display = "none"; }});
+    S.push({say: `Each group has ${P.a}. So ${P.n1} divided by ${P.n2} equals ${P.a}.`, show: `Each group gets <b>${P.a}</b> 🎉 &nbsp; ${P.n1} ÷ ${P.n2} = <b>${P.a}</b>`, dur: 1100, run(){ box.querySelector(".mpm-groups").classList.add("mpm-glow"); }});
+  }
+  if(P.k === "chunk"){ const t = Math.floor(P.a / 10) * 10, o = P.a % 10;
+    box.innerHTML = `<div class="mpm-chunk"><div class="mpm-left">Left to share: <b>${P.n1}</b></div><div class="mpm-bars"></div></div>`;
+    const left = box.querySelector(".mpm-left b"), bars = box.querySelector(".mpm-bars"), add = (g, col) => { bars.insertAdjacentHTML("beforeend", `<div class="mpm-bar mpm-drop" style="border-color:${col};background:color-mix(in srgb,${col} 16%,var(--paper))"><b>${g}</b> groups of ${P.n2} = <b>${g * P.n2}</b></div>`); };
+    S.push({say: `How many groups of ${P.n2} fit into ${P.n1}? Let's take away big chunks.`, show: `How many <b>${P.n2}</b>s fit in <b>${P.n1}</b>?`, dur: 1200, run(){} });
+    if(t) S.push({say: `${t} groups of ${P.n2} make ${t * P.n2}. That leaves ${P.n1 - t * P.n2}.`, show: `${t} × ${P.n2} = <b>${t * P.n2}</b>`, dur: 1400, run(){ add(t, MP_PCOL[1]); left.textContent = P.n1 - t * P.n2; left.classList.add("mpm-glow"); }});
+    if(o) S.push({say: `${o} more groups of ${P.n2} make ${o * P.n2}. That leaves 0.`, show: `${o} × ${P.n2} = <b>${o * P.n2}</b>`, dur: 1400, run(){ add(o, MP_PCOL[0]); left.textContent = 0; }});
+    S.push({say: `${t && o ? `${t} plus ${o} is ${P.a} groups. ` : ""}So ${P.n1} divided by ${P.n2} equals ${P.a}.`, show: `${t && o ? `${t} + ${o} = ` : ""}<b>${P.a}</b> groups 🎉 &nbsp; ${P.n1} ÷ ${P.n2} = <b>${P.a}</b>`, dur: 1300, run(){ bars.classList.add("mpm-glow"); }});
+  }
+  return S; }
+// play the moving explanation in the box (with the voice, unless sound is turned off)
+async function mpMotionPlay(){ const p = mp.q, P = mpmPlan(p), host = document.querySelector("#mp-steps .mp-viz"); if(!P || !host) return false;
+  const tok = ++MPM.tok; try { stopAll(); } catch(e){}
+  host.innerHTML = `<div class="mpm" role="region" aria-label="Moving explanation"><div class="mpm-box"></div><p class="mpm-cap" aria-live="polite"></p><div class="mpm-dots"></div>
+    <div class="mpm-ctl"><button type="button" class="chip mpm-pause">⏸ Pause</button><button type="button" class="chip mpm-again">🔁 Watch again</button><button type="button" class="chip mpm-snd" aria-pressed="${mpmVoiceOn()}">${mpmVoiceOn() ? "🔊 Voice on" : "🔇 Voice off"}</button></div></div>`;
+  const st = host.querySelector(".mpm"), S = mpmBuild(P, st), cap = st.querySelector(".mpm-cap"), dots = st.querySelector(".mpm-dots"), pb = st.querySelector(".mpm-pause");
+  dots.innerHTML = S.map(() => "<i></i>").join("");
+  const dead = () => tok !== MPM.tok || !st.isConnected;
+  const sleep = async ms => { let t = 0; while(t < ms){ if(dead()) throw "stop"; await new Promise(r => setTimeout(r, 80)); if(!MPM.paused) t += 80; } };
+  MPM.paused = false;
+  pb.onclick = () => { MPM.paused = !MPM.paused; pb.textContent = MPM.paused ? "▶️ Keep going" : "⏸ Pause"; if(MPM.paused) try { stopAll(); } catch(e){} };
+  st.querySelector(".mpm-again").onclick = () => mpMotionPlay();
+  st.querySelector(".mpm-snd").onclick = e => { const v = !mpmVoiceOn(); try { localStorage.setItem("wordbook-mpm-voice", v ? "1" : "0"); } catch(x){} e.target.setAttribute("aria-pressed", v); e.target.textContent = v ? "🔊 Voice on" : "🔇 Voice off"; if(!v) try { stopAll(); } catch(x){} };
+  try { for(let i = 0; i < S.length; i++){ const s = S[i]; if(dead()) return true;
+      dots.children[i].className = "on"; cap.innerHTML = s.show; cap.classList.remove("mpm-in"); void cap.offsetWidth; cap.classList.add("mpm-in");
+      const voice = mpmVoiceOn() && s.say, t0 = Date.now(); if(voice) mpSay(s.say, 0.92);
+      await Promise.resolve(s.run(sleep)); const spent = Date.now() - t0; if(spent < (s.dur || 900)) await sleep((s.dur || 900) - spent);
+      if(voice){ const est = s.say.split(/\s+/).length * 400, cap2 = est + 5000; let w = Date.now() - t0;
+        while(w < cap2 && (w < est || mpmSpeaking())){ await sleep(150); w = Date.now() - t0; if(MPM.paused) w -= 0; } }
+      await sleep(350); }
+    pb.hidden = true; } catch(e){ if(e !== "stop") console.warn(e); }
+  return true; }
+function mpExplain(){ if(mpmPlan(mp.q)) mpMotionPlay(); else mpSay(mpVerbalExplain(mp.q), 0.88); }
 // a spoken explanation that fits the size of the numbers
 function mpSayColumns(n1, n2, add){ const C = mpColumns(n1, n2, add), ans = add ? C.top + C.bot : C.top - C.bot, P = s => s;
   const parts = [`Let's line up ${C.top} and ${C.bot} so the ${C.L > 2 ? "ones, tens and hundreds" : "ones and tens"} are in columns. We start with the ones on the right.`];
@@ -33451,7 +33592,7 @@ function mpShowSteps(alwaysShow){
     const stepsHtml = (p.steps && p.steps.length)
       ? `<b>💡 How to solve it</b><ol>${p.steps.map(t=>`<li>${t}</li>`).join("")}</ol>` : "";
     const visHtml = `<div class="mp-viz">${mpVisual(p)}</div>`;
-    const btnHtml = `<button class="chip" id="mp-explain-btn" onclick="mpSay(mpVerbalExplain(mp.q),0.88)" style="margin:6px auto;display:block">🔊 Hear the explanation</button>`;
+    const btnHtml = `<button class="chip" id="mp-explain-btn" onclick="mpExplain()" style="margin:6px auto;display:block">${mpmPlan(mp.q) ? "🎬 Show me how (with voice)" : "🔊 Hear the explanation"}</button>`;
     s.innerHTML = visHtml + btnHtml + stepsHtml;
     clearTimeout(mpAutoSpeakTimer);
     return;
@@ -33459,7 +33600,7 @@ function mpShowSteps(alwaysShow){
 
   // Build the chat-style tutor UI
   s.innerHTML = `<div class="mp-tutor" id="mp-tutor-wrap">
-    <button type="button" class="btn mp-explain-big" onclick="mpSay(mpVerbalExplain(mp.q),0.88)">🔊 Explain it to me</button>
+    <button type="button" class="btn mp-explain-big" onclick="mpExplain()">${mpmPlan(p) ? "🎬 Show me how (with voice)" : "🔊 Explain it to me"}</button>
     <div class="mp-viz">${mpVisual(p)}</div>
     <div id="mp-tutor-chat"></div>
     <div id="mp-tutor-input"></div>
@@ -33686,7 +33827,7 @@ function mpTutorFinish(){
   chat.scrollTop = chat.scrollHeight;
   mpSay("Amazing work! You understand it now!", 1);
 
-  inp.innerHTML = `<button class="chip" onclick="mpSay(mpVerbalExplain(mp.q),0.88)" style="margin:6px auto;display:block">🔊 Hear full explanation</button>`;
+  inp.innerHTML = `<button class="chip" onclick="mpExplain()" style="margin:6px auto;display:block">${mpmPlan(mp.q) ? "🎬 Show me how (with voice)" : "🔊 Hear full explanation"}</button>`;
 
   // Remove the skip link
   const skip = document.querySelector(".mp-tutor-skip");
@@ -33701,7 +33842,7 @@ function mpTutorSkipAll(){
   const stepsHtml = (p.steps && p.steps.length)
     ? `<b>💡 How to solve it</b><ol>${p.steps.map(t=>`<li>${t}</li>`).join("")}</ol>` : "";
   const visHtml = `<div class="mp-viz">${mpVisual(p)}</div>`;
-  const btnHtml = `<button class="chip" id="mp-explain-btn" onclick="mpSay(mpVerbalExplain(mp.q),0.88)" style="margin:6px auto;display:block">🔊 Hear the explanation</button>`;
+  const btnHtml = `<button class="chip" id="mp-explain-btn" onclick="mpExplain()" style="margin:6px auto;display:block">${mpmPlan(mp.q) ? "🎬 Show me how (with voice)" : "🔊 Hear the explanation"}</button>`;
   s.innerHTML = visHtml + btnHtml + stepsHtml;
 }
 /* -------- Mic / Speech Recognition -------- */
