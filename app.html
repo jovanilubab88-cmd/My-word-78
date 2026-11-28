@@ -627,6 +627,7 @@ body.spelling.own-kb .answer-row #sp-check{display:none}
 .mp-coltab .mp-cop{color:var(--ink);font-size:26px}
 .mp-coltab .mp-cans td{border-top:3px solid var(--ink);padding-top:2px}
 .mp-colsteps{text-align:left;display:inline-block;margin:6px auto 2px;padding-left:22px;font-size:16px;line-height:1.5}
+.mp-explain-big{display:block;margin:4px auto 8px;font-size:17px;padding:8px 18px;background:var(--grass);color:#fff;border:3px solid var(--line)}
 /* ── Scratch Pad ── */
 .mp-scratch{background:var(--paper);border:3px solid var(--line);border-radius:22px;margin:12px auto 4px;max-width:560px;box-shadow:0 4px 0 var(--line);overflow:hidden}
 .mp-scratch-head{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--soft);border-bottom:2px solid var(--line);cursor:pointer;user-select:none}
@@ -33448,7 +33449,7 @@ function mpShowSteps(alwaysShow){
     const stepsHtml = (p.steps && p.steps.length)
       ? `<b>💡 How to solve it</b><ol>${p.steps.map(t=>`<li>${t}</li>`).join("")}</ol>` : "";
     const visHtml = `<div class="mp-viz">${mpVisual(p)}</div>`;
-    const btnHtml = `<button class="chip" id="mp-explain-btn" onclick="speak(mpVerbalExplain(mp.q),0.85)" style="margin:6px auto;display:block">🔊 Hear the explanation</button>`;
+    const btnHtml = `<button class="chip" id="mp-explain-btn" onclick="mpSay(mpVerbalExplain(mp.q),0.88)" style="margin:6px auto;display:block">🔊 Hear the explanation</button>`;
     s.innerHTML = visHtml + btnHtml + stepsHtml;
     clearTimeout(mpAutoSpeakTimer);
     return;
@@ -33456,6 +33457,7 @@ function mpShowSteps(alwaysShow){
 
   // Build the chat-style tutor UI
   s.innerHTML = `<div class="mp-tutor" id="mp-tutor-wrap">
+    <button type="button" class="btn mp-explain-big" onclick="mpSay(mpVerbalExplain(mp.q),0.88)">🔊 Explain it to me</button>
     <div class="mp-viz">${mpVisual(p)}</div>
     <div id="mp-tutor-chat"></div>
     <div id="mp-tutor-input"></div>
@@ -33571,6 +33573,13 @@ function mpChoices(correct, p, unit){
   }));
 }
 
+// math is read aloud with the natural AI voice (on the website), with the symbols turned into words and long explanations split into sentences
+function mpSpeakText(t){ return String(t).replace(/<br\s*\/?>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "")
+  .replace(/(\d)\s*−\s*(\d)/g, "$1 minus $2").replace(/−\s*(\d)/g, "minus $1").replace(/−/g, " minus ").replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/(\d)\s*\+\s*/g, "$1 plus ").replace(/\+/g, " plus ")
+  .replace(/=/g, " equals ").replace(/→/g, ", ").replace(/¹/g, "1").replace(/\s+([,.!?])/g, "$1").replace(/\s+/g, " ").trim(); }
+function mpSay(text, pace){ const t = mpSpeakText(text); if(!t) return; const bits = t.match(/[^.!?]+[.!?]*/g) || [t], parts = []; let cur = "";
+  bits.forEach(b => { if((cur + b).length > 380 && cur){ parts.push([cur.trim(), pace || 0.9]); cur = ""; } cur += b; }); if(cur.trim()) parts.push([cur.trim(), pace || 0.9]);
+  parts.forceAI = true; speak(parts); }
 function mpTutorNext(){
   const t = mp._tutor;
   if(!t || t.done) return;
@@ -33596,7 +33605,7 @@ function mpTutorNext(){
     if(step.type === "say"){
       // Show a "Got it! ▶" button
       inp.innerHTML = `<div class="mp-tutor-row"><button onclick="mpTutorSay()" style="background:var(--accent);color:#fff;border-color:var(--accent)">Got it! ▶</button></div>`;
-      speak(step.text.replace(/<[^>]+>/g,""), 0.9);
+      mpSay(step.text, 0.9);
     } else if(step.type === "ask"){
       // Show the multiple choice buttons + mic
       const btns = step.choices.map((c,i) =>
@@ -33606,7 +33615,7 @@ function mpTutorNext(){
         ? `<button class="mp-tutor-mic" onclick="mpMicTutor(this)" title="Say your answer!">🎤 Say it</button>`
         : "";
       inp.innerHTML = `<div class="mp-tutor-row">${btns}${micBtn}</div>`;
-      speak(step.text.replace(/<[^>]+>/g,""), 0.9);
+      mpSay(step.text, 0.9);
     }
   }, 300);
 }
@@ -33643,7 +33652,7 @@ function mpTutorAnswer(choiceIdx){
     reply.innerHTML = `<span class="mp-tutor-avatar">🦉</span> ${choice.reply}`;
     chat.appendChild(reply);
     chat.scrollTop = chat.scrollHeight;
-    speak(choice.reply.replace(/<[^>]+>/g,""), 0.9);
+    mpSay(choice.reply, 0.9);
 
     if(choice.correct){
       // Move to next step
@@ -33673,9 +33682,9 @@ function mpTutorFinish(){
   done.innerHTML = `<span class="mp-tutor-avatar">🦉</span> <b>Amazing work!</b> You understand it now! 🌟`;
   chat.appendChild(done);
   chat.scrollTop = chat.scrollHeight;
-  speak("Amazing work! You understand it now!", 1);
+  mpSay("Amazing work! You understand it now!", 1);
 
-  inp.innerHTML = `<button class="chip" onclick="speak(mpVerbalExplain(mp.q),0.85)" style="margin:6px auto;display:block">🔊 Hear full explanation</button>`;
+  inp.innerHTML = `<button class="chip" onclick="mpSay(mpVerbalExplain(mp.q),0.88)" style="margin:6px auto;display:block">🔊 Hear full explanation</button>`;
 
   // Remove the skip link
   const skip = document.querySelector(".mp-tutor-skip");
@@ -33690,7 +33699,7 @@ function mpTutorSkipAll(){
   const stepsHtml = (p.steps && p.steps.length)
     ? `<b>💡 How to solve it</b><ol>${p.steps.map(t=>`<li>${t}</li>`).join("")}</ol>` : "";
   const visHtml = `<div class="mp-viz">${mpVisual(p)}</div>`;
-  const btnHtml = `<button class="chip" id="mp-explain-btn" onclick="speak(mpVerbalExplain(mp.q),0.85)" style="margin:6px auto;display:block">🔊 Hear the explanation</button>`;
+  const btnHtml = `<button class="chip" id="mp-explain-btn" onclick="mpSay(mpVerbalExplain(mp.q),0.88)" style="margin:6px auto;display:block">🔊 Hear the explanation</button>`;
   s.innerHTML = visHtml + btnHtml + stepsHtml;
 }
 /* -------- Mic / Speech Recognition -------- */
