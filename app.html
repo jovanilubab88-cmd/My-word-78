@@ -2428,7 +2428,7 @@ window.MWB_TRIAL_DAYS = 14;
         <div id="sr-t-sum" hidden>
           <div class="sr-ttsrow"><label class="sr-chsel">Summarize <select id="sr-sumch" aria-label="Which part to summarize"></select></label></div>
           <div class="sr-ttsrow"><button class="chip" data-srmode="brief">Brief · 3</button><button class="chip" data-srmode="standard" aria-pressed="true">Standard · 6</button><button class="chip" data-srmode="detailed">Detailed · 12</button></div>
-          <div class="sr-ttsrow sr-aiopt"><select id="sr-ailevel" aria-label="Summary level"><option value="kid">Simple words</option><option value="teen" selected>Middle school</option><option value="expert">Advanced</option></select><button type="button" class="btn sr-sm" id="sr-aisum">✨ AI summary</button><button type="button" class="btn sr-sm" id="sr-webdetail">🌐 Detailed + internet</button></div>
+          <div class="sr-ttsrow sr-aiopt"><select id="sr-ailevel" aria-label="Summary length"><option value="kid">Short (4–5 points)</option><option value="teen" selected>Medium (6–7 points)</option><option value="expert">Detailed (9–10 points)</option></select><button type="button" class="btn sr-sm" id="sr-aisum">✨ AI summary</button><button type="button" class="btn sr-sm" id="sr-webdetail">🌐 Detailed + internet</button></div>
           <div class="sr-asksz" role="group" aria-label="Summary text size"><span>Text size</span><button type="button" data-asksz="-1" aria-label="Smaller text">A−</button><button type="button" data-asksz="1" aria-label="Bigger text">A+</button></div>
           <div id="sr-sumout"></div>
           <div class="sr-ttsrow"><button type="button" class="btn alt sr-sm" id="sr-sumread">🔊 Read summary</button><button type="button" class="btn alt sr-sm" id="sr-copy">📋 Copy summary</button><button type="button" class="btn alt sr-sm sr-sumdel" id="sr-sumdel">🗑️ Delete summary</button></div>
@@ -35728,6 +35728,22 @@ async function srAI(task, payload, onText, opts){
   let a = d.answer.trim(); if(!opts.json && Array.isArray(d.sources) && d.sources.length) a += "\n\nSources:\n" + d.sources.slice(0, 8).map(x => "• " + (x.title || x.url) + " — " + x.url).join("\n"); onText && onText(a); return a;
 }
 function srPassages(ids, budget){ let out = "", used = []; for(const i of ids){ const p = `[¶${i + 1}] ${SR.paras[i]}\n\n`; if(out.length + p.length > (budget || 9000)) break; out += p; used.push(i); } return {text: out, used}; }
+// ---------- keep AI study text in the file's own words ----------
+// normalise for comparing (quotes, dashes, spaces, case)
+function srNorm(t){ return String(t || "").toLowerCase().replace(/[‘’ʼ`]/g, "'").replace(/[“”]/g, '"').replace(/[–—−]/g, "-").replace(/[^a-z0-9'"%$.,;:?!()\-\s]/g, " ").replace(/\s+/g, " ").trim(); }
+function srSents(i){ const t = SR.paras[i] || ""; return (t.match(/[^.!?]+(?:[.!?]+["”’)]*|$)/g) || [t]).map(x => x.trim()).filter(x => x.length > 2); }
+function srWords(t){ return srNorm(t).replace(/[^a-z0-9' ]/g, " ").split(" ").filter(w => w.length > 2); }
+// is this text in the file word for word? (pieces split by … may come from one sentence)
+function srIsVerbatim(t, s, e){ const parts = String(t).split(/…|\.\.\./).map(x => srNorm(x).replace(/^[\s,;:.-]+|[\s,;:-]+$/g, "")).filter(x => x.length > 3); if(!parts.length) return false;
+  for(let i = s; i < e; i++){ const P = srNorm(SR.paras[i]); if(parts.every(x => P.includes(x))) return i; } return false; }
+// find the file's sentence that best matches some text (for when the AI reworded it)
+function srBestSent(t, s, e, near){ const w = new Set(srWords(t)); if(!w.size) return null; let best = null, bs = 0;
+  for(let i = s; i < e; i++){ for(const x of srSents(i)){ const xw = srWords(x); if(!xw.length) continue; let hit = 0; for(const y of new Set(xw)) if(w.has(y)) hit++;
+      let sc = hit / Math.max(4, Math.min(w.size, new Set(xw).size)); if(near && Math.abs(i + 1 - near) <= 1) sc += 0.05; if(sc > bs){ bs = sc; best = {t: x, p: i + 1, sc}; } } }
+  return best; }
+// make one piece of text exact: keep it if it's word for word; otherwise use the closest real sentence, or null if nothing is close
+function srExact(t, s, e, near, minSc){ const i = srIsVerbatim(t, s, e); if(i !== false) return {t: String(t).trim(), p: i + 1, ok: true};
+  const b = srBestSent(t, s, e, near); return b && b.sc >= (minSc || 0.5) ? {t: b.t, p: b.p, ok: false} : null; }
 function srLinkify(h){ return h.replace(/(https?:\/\/[^\s<)"]+)/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.length > 60 ? u.slice(0, 57) + "…" : u}</a>`); }
 function srCiteHTML(text){ return srLinkify(srCiteHTML0(text)); }
 function srCiteHTML0(text){ const btn = n => +n >= 1 && +n <= SR.paras.length ? `<button type="button" class="sr-cite" data-p="${+n - 1}">¶${n}</button>` : ""; return esc(text).replace(/\[¶\s?(\d+)(?:\s?[-–,]\s?¶?\s?(\d+))?\]/g, (m, a, b) => btn(a) + (b ? btn(b) : "")).replace(/\n/g, "<br>"); }
@@ -35937,9 +35953,13 @@ async function srAISummary(){
   if(C){ const S2 = srSummarize(SR.paras.slice(C.s, C.e), "detailed") || {idx: []}; P = srSpread(C.s, C.e, 15000, (S2.idx || []).map(i => i + C.s)); }
   else { const S = SR.sum || srSummarize(SR.paras, "detailed") || {idx: []}; let ids = [...new Set([0, 1, 2].concat(S.idx || []))].filter(i => i < SR.paras.length);
     const step = Math.max(1, Math.floor(SR.paras.length / 25)); for(let i = 0; i < SR.paras.length; i += step) ids.push(i); ids = [...new Set(ids)].sort((a, b) => a - b); P = srPassages(ids, 14000); }
-  const lv = {kid: "for a grade 3 student, in very simple words", teen: "for a grade 8 student", expert: "for an advanced high-school student, with precise vocabulary"}[level];
-  try { const text = await srAI(`Write a summary of ${C ? `the chapter "${C.title}"` : "the whole document"} ${lv}. Start with one sentence giving the big idea, then 4–7 "• " bullet points of the most important ideas in order, each citing paragraph numbers, then one sentence on why it matters.`, `DOCUMENT PASSAGES (a sample from the beginning to the end${C ? " of " + C.title : ""}, numbered by paragraph):\n${P.text}`);
-    SR.aiSum = {text, level: {kid: "simple", teen: "middle school", expert: "advanced"}[level], ch: C ? C.title : "all"}; SR.sumOff = false; srSummary(); srSaveState();
+  const nPts = {kid: "4 to 5", teen: "6 to 7", expert: "9 to 10"}[level] || "6 to 7";
+  try { const raw = await srAI(`Summarize ${C ? `the chapter "${C.title}"` : "the whole document"} using ONLY sentences COPIED WORD FOR WORD from the passages, so the wording matches the file exactly. Pick the ${nPts} most important sentences, in the order they appear, one per line, each starting with "• " and ending with its paragraph number like [¶12]. Do not reword, paraphrase, simplify, join or add words, and keep every term exactly as written. If a sentence is very long, you may cut it with "…", but every word you keep must be copied exactly. Write nothing else.`, `DOCUMENT PASSAGES (a sample from the beginning to the end${C ? " of " + C.title : ""}, numbered by paragraph):\n${P.text}`);
+    const s0 = C ? C.s : 0, e0 = C ? C.e : SR.paras.length, seen = new Set(), pts = [];
+    for(const line of String(raw).split(/\n+/)){ const m = line.match(/^\s*(?:[•\-*]|\d+[.)])\s*(.+?)\s*(?:\[¶\s?(\d+)[^\]]*\])?\s*$/); if(!m) continue; const x = srExact(m[1].replace(/\[¶[^\]]*\]/g, "").trim(), s0, e0, +m[2] || 0, 0.55); if(!x) continue; const k = srNorm(x.t); if(seen.has(k)) continue; seen.add(k); pts.push(x); }
+    pts.sort((a, b) => a.p - b.p); if(!pts.length) throw new Error("The AI summary didn't match the file. Please try again.");
+    const text = pts.map(x => `• ${x.t} [¶${x.p}]`).join("\n");
+    SR.aiSum = {text, level: {kid: "short", teen: "medium", expert: "detailed"}[level] + ", in the file's own words", ch: C ? C.title : "all"}; SR.sumOff = false; srSummary(); srSaveState();
   } catch(e){ srToast(srAIFail(e)); }
   finally { SR.busy = false; btn.disabled = false; btn.textContent = "✨ AI summary"; }
 }
@@ -36013,9 +36033,9 @@ function srCardsSetup(){ const L = srChRanges(), sel = $("sr-fcch"); sel.closest
 function srCardsParse(text){ let arr = []; try { const m = String(text).match(/\[[\s\S]*\]/); if(m) arr = JSON.parse(m[0]); } catch(e){ arr = [...String(text).matchAll(/\{[^{}]*\}/g)].map(m => { try { return JSON.parse(m[0]); } catch(e){ return null; } }).filter(Boolean); }
   return (Array.isArray(arr) ? arr : []).map(c => ({f: String((c && (c.front || c.q || c.term)) || "").trim().slice(0, 220), b: String((c && (c.back || c.a || c.answer || c.definition)) || "").trim().slice(0, 420), p: Math.max(0, Math.round(+(c && c.p)) || 0), k: 0})).filter(c => c.f.length > 1 && c.b.length > 1).map(c => (c.p > SR.paras.length ? (c.p = 0, c) : c)); }
 async function srCardsBatch(C, s, e, k, have, round){ const S2 = srSummarize(SR.paras.slice(s, e), "detailed") || {idx: []}, P = srSpread(s, e, 12000, (S2.idx || []).map(i => i + s), {shift: round * 0.37}), where = C ? `the chapter "${C.title}"` : `"${SR.title}"`;
-  const task = `Make ${k} study flashcards for ${where}. Each card tests ONE important idea from the passages: a key term and its meaning, a person, place or date and why it matters, a cause and its effect, a rule or formula, or a key question and its answer. "front" = a short question or term (at most 18 words). "back" = the answer in 1 or 2 short, clear sentences (at most 40 words). Use only facts from the passages. Spread the cards over the whole ${C ? "chapter" : "document"} from beginning to end, most important ideas first, and never repeat a card from the ALREADY MADE list. Reply with ONLY a JSON array: [{"front":"","back":"","p":paragraph number or 0}]`;
+  const task = `Make ${k} study flashcards for ${where}. Each card tests ONE important idea from the passages: a key term and its meaning, a person, place or date and why it matters, a cause and its effect, a rule or formula, or a key question and its answer. "front" = a key term, name, date, or a short question that uses the passage's own words (at most 18 words). "back" = the answer COPIED WORD FOR WORD from the passage: one or two exact sentences (at most 45 words). Do not reword, paraphrase, simplify or add words; keep every term exactly as written. If a sentence is too long, you may cut it with "…", but every word you keep must be copied exactly. Use only the passages. Spread the cards over the whole ${C ? "chapter" : "document"} from beginning to end, most important ideas first, and never repeat a card from the ALREADY MADE list. Reply with ONLY a JSON array: [{"front":"","back":"","p":paragraph number or 0}]`;
   const text = await srAI(task, `${have.length ? `ALREADY MADE (do not repeat):\n${have.slice(-60).map(c => "- " + c.f).join("\n")}\n\n` : ""}DOCUMENT PASSAGES (numbered by paragraph):\n${P.text}`, null, {json: true});
-  const seen = new Set(have.map(c => c.f.toLowerCase().replace(/[^a-z0-9]/g, ""))); return srCardsParse(text).filter(c => { const key = c.f.toLowerCase().replace(/[^a-z0-9]/g, ""); if(!key || seen.has(key)) return false; seen.add(key); return true; }).slice(0, k); }
+  const seen = new Set(have.map(c => c.f.toLowerCase().replace(/[^a-z0-9]/g, ""))); return srCardsParse(text).map(c => { const x = srExact(c.b, s, e, c.p, 0.5); if(!x) return null; c.b = x.t.slice(0, 420); c.p = x.p; return c; }).filter(c => { if(!c) return false; const key = c.f.toLowerCase().replace(/[^a-z0-9]/g, ""); if(!key || seen.has(key)) return false; seen.add(key); return true; }).slice(0, k); }
 function srCardsOffline(s, e, n, have){ const seen = new Set(have.map(c => c.f)); return srQuizOffline(s, e, n + have.length).map(q => ({f: q.q, b: `${q.options[q.answer]} — ${String(q.why || "").replace(/^The document says:\s*/, "")}`.slice(0, 420), p: (q.p || 0) + 1, k: 0})).filter(c => !seen.has(c.f)).slice(0, n); }
 async function srCardsMake(more){ if(SR.busy || !SR.paras.length) return; const L = srChRanges(); let C, D = more && SR.fc && SR.fc.deck;
   if(D) C = D.key === "all" ? null : L.find(c => "c:" + c.title === D.key) || null; else { const v = $("sr-fcch").value; C = L.length && v !== "all" ? L[+v] : null; SR.fcCh = v; }
