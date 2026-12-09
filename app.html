@@ -3637,11 +3637,12 @@ window.MWB_TRIAL_DAYS = 14;
           <label class="vt-file" id="vt-camlab"><input type="file" id="vt-cam" accept="image/*" capture="environment">📷 Take a photo</label>
           <label class="vt-file"><input type="file" id="vt-file" accept="image/*,.pdf,.txt,.md,.docx,.rtf,.html,.htm">🖼️ Add a picture or file</label>
         </div>
-        <p class="vt-tip vt-droptip">A photo of a worksheet, a screenshot, a PDF or a Word file — or paste or drop a picture here.</p>
+        <p class="vt-tip vt-droptip">A photo of a question, a screenshot — or a whole PDF, Word or text file: it opens in full, and you can tap any part to have it explained or summarized.</p>
         <div class="vt-shot" id="vt-shot" hidden><div class="vt-shotpic" id="vt-shotpic"></div><div class="vt-shotbody"><b id="vt-shotmsg">Reading your question…</b><div class="vt-qpick" id="vt-qpick"></div></div><button type="button" class="vt-shotx" id="vt-shotx" aria-label="Remove the picture">✕</button></div>
         <div class="vt-row"><button type="button" class="btn" id="vt-go">🚀 Ask the tutor</button></div>
         <details class="vt-samples"><summary>📚 Try a sample problem</summary><div id="vt-samples"></div></details>
       </div>
+      <div class="vt-card vt-doc" id="vt-doc" data-vsec="tutor" hidden></div>
       <div class="vt-card vt-sol" id="vt-sol" data-vsec="tutor" hidden></div>
       <div class="vt-card vt-find" id="vt-find" data-vsec="video">
         <h3 class="vt-h">🔎 Find a video that explains it</h3>
@@ -38006,6 +38007,19 @@ try { __diag("script-end"); } catch(e){}
 .vt-shotbody{flex:1;min-width:0}.vt-shotbody b{display:block;margin-bottom:6px}
 .vt-qpick{display:flex;flex-direction:column;gap:6px}
 .vt-qpick button{text-align:left;border:2px solid #4f46e5;border-radius:10px;background:var(--paper);color:var(--ink);padding:6px 10px;font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
+.vt-doc{scroll-margin-top:70px}.vt-dochead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.vt-dochead .vt-h{margin:0;overflow-wrap:anywhere}.vt-docmeta{font-size:13px;color:var(--muted);font-weight:600}
+.vt-docbtns{flex-wrap:wrap;gap:8px;margin:8px 0}.vt-dochint{margin:4px 0 8px}
+.vt-docbody{max-height:62vh;overflow:auto;border:3px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--paper);line-height:1.6;font-size:16.5px;overscroll-behavior:contain}
+.vt-docp{margin:0 0 10px;padding:4px 6px;border-radius:10px;cursor:pointer;transition:background .2s}.vt-docp:hover{background:color-mix(in srgb,#facc15 14%,transparent)}.vt-docp.on{background:color-mix(in srgb,#facc15 35%,transparent);box-shadow:inset 3px 0 0 #f59e0b}
+.vt-docp.li{padding-left:22px}.vt-docp.hd{font-weight:800;font-size:1.08em;margin-top:6px}
+.vt-docpg{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-top:2px dashed var(--line);padding-top:6px;margin:12px 0 6px}
+.vt-docbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;margin:0 0 10px;border-radius:14px;background:color-mix(in srgb,#6366f1 12%,var(--paper));border:2px solid #6366f1}
+.vt-docbar #vt-docwhat{flex-basis:100%;font-size:13px;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vt-docbarx{margin-left:auto;border:0;background:none;font-size:18px;cursor:pointer;color:inherit}
+.vt-docask{margin-top:10px;gap:8px}.vt-docask input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:3px solid var(--line);border-radius:14px;background:var(--paper);color:inherit}
+.vt-docans{display:flex;flex-direction:column;gap:10px;margin-top:10px}.vt-docwait{font-weight:700;margin:0}
+.vt-docan{border:3px solid var(--line);border-radius:16px;padding:10px 14px;background:color-mix(in srgb,#22c55e 9%,var(--paper))}
+.vt-docanh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.vt-docjump{border:0;background:none;color:#4f46e5;font-weight:700;cursor:pointer;font-size:14px}
+.vt-docant{line-height:1.6}.vt-docant p{margin:6px 0}.vt-docant ul{margin:6px 0;padding-left:22px}.vt-docant li{margin:3px 0}
 .vt-shotx{flex:none;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
 :root[data-theme="dark"] .vt-file{background:#2a2f63;color:#e0e7ff}:root[data-theme="dark"] .vt-shotpic{background:#1e293b}
 .vt .btn.vt-sm{font-size:15px;padding:6px 12px;width:auto;flex:none;margin:0}.vt-loghead > span{display:flex;gap:6px}.vt-solhead > div{min-width:0;flex:1}
@@ -38911,9 +38925,16 @@ async function vtAddFile(file){ if(!file) return; const box = $("vt-shot"), pic 
   const isImg = /^image\//.test(file.type) || /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(file.name); vt.busy = true; vtState();
   try { let qs;
     if(isImg){ const s = await vtShrink(file); pic.innerHTML = `<img src="${s.url}" alt="Your picture">`; qs = await vtReadImage(s.blob); }
-    else { pic.textContent = /\.pdf$/i.test(file.name) ? "📕" : "📄"; let text = ""; try { text = await vtFileText(file); } catch(e){}
-      if(text.replace(/\s/g, "").length < 15 && /\.pdf$/i.test(file.name)){ msg.textContent = "🔍 This PDF is a scan — reading the first page as a picture…"; const b = await vtPdfPageImage(file); pic.innerHTML = `<img src="${URL.createObjectURL(b)}" alt="First page">`; qs = await vtReadImage(b); }
-      else qs = vtSplitQs(text); }
+    else { pic.textContent = /\.pdf$/i.test(file.name) ? "📕" : "📄"; msg.textContent = "📖 Opening your file…"; let pages = [];
+      try { const r = await bkExtract(file, () => {}); pages = (r.pages || []).map(p => String(p.t || "")); } catch(e){}
+      // the whole file opens in the tutor, so the student can pick any part to explain or summarize
+      if(pages.join("").replace(/\s/g, "").length >= 15){ vt.busy = false; vtDocOpen(file.name, pages); return; }
+      if(/\.pdf$/i.test(file.name)){ // a scanned PDF: read every page as a picture (up to 12)
+        const {imgs, total} = await vtPdfPageImages(file, 12, (n, t) => { msg.textContent = `🔍 This PDF is a scan — reading page ${n} of ${Math.min(t, 12)}…`; });
+        const txt = []; for(let n = 0; n < imgs.length; n++){ msg.textContent = `🔍 Reading the words on page ${n + 1} of ${imgs.length}…`; try { txt.push(await vtOCRText(imgs[n])); } catch(e){ if(n === 0) throw e; txt.push(""); } }
+        if(txt.join("").replace(/\s/g, "").length >= 15){ vt.busy = false; vtDocOpen(file.name, txt, `This file is a scan, so I read the words from the page pictures${total > 12 ? ` (the first 12 of ${total} pages)` : ""}. A few words may be wrong.`); return; }
+        const b = imgs[0]; if(b){ pic.innerHTML = `<img src="${URL.createObjectURL(b)}" alt="First page">`; qs = await vtReadImage(b); } }
+      else qs = []; }
     vt.busy = false; vtGotQs(qs || [], file.name); }
   catch(e){ console.warn(e); msg.textContent = e && e.message && e.code === "noimg" ? "📷 " + e.message : e && e.code === "ocr" ? "I couldn't load the picture reader. Check the internet connection, or type the question." : "Sorry, I couldn't read that. Try a clearer, closer photo — or type the question."; }
   finally { vt.busy = false; vtState(); } }
@@ -38924,6 +38945,113 @@ function vtGotQs(qs, name){ const msg = $("vt-shotmsg"), pick = $("vt-qpick");
   pick.innerHTML = qs.map((q, i) => `<button type="button" data-q="${i}">${/^\s*(?:Q(?:uestion)?\s*)?\(?\d{1,2}\s*[.):]|^\s*\(?[a-h]\)/i.test(q) ? "" : `<b>${i + 1}.</b> `}${vtMath(q)}</button>`).join("");
   pick.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const q = qs[+b.dataset.q]; $("vt-in").value = q; vtLog("me", "📷 " + q); vtSolve(q); $("vt-sol").scrollIntoView({behavior: "smooth", block: "start"}); });
   vtSay(`I found ${qs.length} questions. Tap the one you want to work on.`); }
+// ---------- 📄 a document in the AI Tutor: show the whole file, then explain or summarize any part of it ----------
+// paragraphs from extracted text: blank lines split paragraphs; wrapped lines are joined back together
+function vtParas(text){ const out = []; String(text || "").replace(/\r/g, "").split(/\n\s*\n/).forEach(block => {
+    let cur = ""; block.split("\n").map(l => l.trim()).filter(Boolean).forEach(l => {
+      const bullet = /^([•●▪◦■□➢►✓✔\-–—*]|\(?\d{1,3}[.)]|\(?[a-hA-H][.)])\s+/.test(l), endsSent = /[.!?:;)"”’]$/.test(cur);
+      if(cur && (bullet || (endsSent && /^[A-Z0-9"“(]/.test(l) && cur.length > 160) || (cur.length < 60 && !/[,;]$/.test(cur) && /^[A-Z]/.test(l) && !/[.!?]$/.test(cur) && l.length > 60))){ out.push(cur); cur = l; }
+      else cur = cur ? cur + " " + l : l; });
+    if(cur) out.push(cur); });
+  // rejoin lines that a PDF split in the middle of a sentence
+  const joined = []; out.map(p => p.replace(/\s+/g, " ").trim()).filter(p => p.length > 1).forEach(p => { const prev = joined[joined.length - 1];
+    if(prev && !/^([•●▪◦■□➢►✓✔\-–—*]|\(?\d{1,3}[.)]|\(?[a-hA-H][.)])\s/.test(p) && (/^[a-z(,;]/.test(p) || (/[,;\-–]$|\b(and|or|the|a|an|of|to|in|with|for|such as|as|that|which|by)$/i.test(prev) && prev.length > 40))) joined[joined.length - 1] = prev.replace(/-$/, "") + (/-$/.test(prev) ? "" : " ") + p;
+    else joined.push(p); });
+  return joined; }
+function vtSentsOf(t){ return (String(t).match(/[^.!?]+(?:[.!?]+["”’)]*|$)/g) || [t]).map(x => x.trim()).filter(x => x.length > 2); }
+function vtDocPrompt(){ return `You are a friendly, patient tutor inside "My Word Book", a learning app for students. Speak as ${vt.persona.style} Pitch everything at a ${vtLevelName()} level. Write plain text a screen can show: short paragraphs, and "- " at the start of a line for a list. Never use markdown symbols like ** or #, never LaTeX, no emojis. Keep the document's terms and names exactly as written. Base your answer on the document; if you add something the document doesn't say, say so. If the request is unsafe or not about learning, gently steer back to schoolwork.`; }
+// a slice of the document around paragraphs a..b, so the AI has the context it needs (the AI can take about 11,000 characters)
+function vtDocContext(a, b, budget){ const D = vt.doc, P = D.paras; budget = budget || 9000; let lo = a, hi = b, len = P.slice(a, b + 1).join("\n\n").length;
+  while(len < budget && (lo > 0 || hi < P.length - 1)){ if(lo > 0){ lo--; len += P[lo].length + 2; } if(len < budget && hi < P.length - 1){ hi++; len += P[hi].length + 2; } }
+  return P.slice(lo, hi + 1).map((p, k) => `[¶${lo + k + 1}] ${p}`).join("\n\n").slice(0, budget + 1500); }
+// an even sample from the beginning to the end of a long document (for questions about the whole file)
+function vtDocSample(budget){ const P = vt.doc.paras, total = P.join("\n\n").length; if(total <= budget) return P.map((p, i) => `[¶${i + 1}] ${p}`).join("\n\n");
+  const per = Math.max(200, Math.floor(budget / P.length * 1.6)); let out = ""; const step = Math.max(1, P.length / Math.max(8, Math.floor(budget / per)));
+  for(let x = 0; x < P.length; x += step){ const i = Math.floor(x), line = `[¶${i + 1}] ${P[i].length > per ? P[i].slice(0, per) + "…" : P[i]}\n\n`; if(out.length + line.length > budget) break; out += line; } return out; }
+function vtDocOpen(name, pages, note){ const paras = [], marks = []; pages.forEach((pg, k) => { const ps = vtParas(pg); if(pages.length > 1 && ps.length) marks.push([paras.length, k + 1]); paras.push(...ps); });
+  vt.doc = {name, paras, marks, pages: pages.length, sel: null};
+  const box = $("vt-doc"), words = paras.join(" ").split(/\s+/).length, qs = vtSplitQs(pages.join("\n\n"));
+  vt.doc.qs = qs.length >= 2 ? qs : null;
+  box.hidden = false; $("vt-shot").hidden = true;
+  box.innerHTML = `<div class="vt-dochead"><div><h3 class="vt-h">📄 ${esc(name)}</h3><span class="vt-docmeta">${pages.length > 1 ? `${pages.length} pages · ` : ""}${words.toLocaleString()} words</span></div><button type="button" class="vt-shotx" id="vt-docx" aria-label="Close the file">✕</button></div>
+    ${note ? `<p class="vt-tip">${esc(note)}</p>` : ""}
+    <div class="vt-row vt-docbtns"><button type="button" class="btn vt-sm" id="vt-docsum">📝 Summarize the whole file</button><button type="button" class="btn alt vt-sm" id="vt-docexp">💡 Explain the main ideas</button>${vt.doc.qs ? `<button type="button" class="btn alt vt-sm" id="vt-docqs">🧩 Solve a question from it (${vt.doc.qs.length})</button>` : ""}</div>
+    <p class="vt-tip vt-dochint">👆 Tap any paragraph, or select some words, to get that part <b>explained</b> or <b>summarized</b>.</p>
+    <div class="vt-docbody" id="vt-docbody" tabindex="0" aria-label="The whole file">${paras.map((p, i) => { const m = marks.find(x => x[0] === i); return `${m ? `<div class="vt-docpg">Page ${m[1]}</div>` : ""}<p class="vt-docp${/^([•●▪◦■□➢►✓✔\-–—*]|\(?\d{1,3}[.)])\s/.test(p) ? " li" : ""}${p.length < 90 && !/[.!?,;:]$/.test(p) && /^[A-Z0-9]/.test(p) ? " hd" : ""}" data-i="${i}">${esc(p)}</p>`; }).join("")}</div>
+    <div class="vt-docbar" id="vt-docbar" hidden><span id="vt-docwhat"></span><button type="button" class="btn vt-sm" data-dact="explain">💡 Explain this</button><button type="button" class="btn alt vt-sm" data-dact="sum">📝 Summarize this</button><button type="button" class="btn alt vt-sm" data-dact="say">🔊 Read it</button><button type="button" class="vt-docbarx" aria-label="Close">✕</button></div>
+    <div class="vt-row vt-docask"><input id="vt-docq" type="text" autocomplete="off" enterkeyhint="send" placeholder="Ask anything about this file… e.g. What does paragraph 3 mean?" aria-label="Ask about this file"><button type="button" class="btn vt-sm" id="vt-docgo">💬 Ask</button></div>
+    <div class="vt-docans" id="vt-docans" aria-live="polite"></div>`;
+  $("vt-docx").onclick = () => { box.hidden = true; box.innerHTML = ""; vt.doc = null; };
+  $("vt-docsum").onclick = () => vtDocSummary(null); $("vt-docexp").onclick = () => vtDocAsk("Explain the main ideas of this whole file, one by one, so I really understand them.", null);
+  if(vt.doc.qs) $("vt-docqs").onclick = () => { $("vt-shot").hidden = false; $("vt-shotpic").textContent = "📄"; vtGotQs(vt.doc.qs, name); $("vt-shot").scrollIntoView({behavior: "smooth", block: "center"}); };
+  const body = $("vt-docbody"), bar = $("vt-docbar");
+  body.addEventListener("click", e => { const s = window.getSelection && String(window.getSelection()); if(s && s.trim().length > 8) return; const p = e.target.closest(".vt-docp"); if(!p) return; vtDocPick({a: +p.dataset.i, b: +p.dataset.i}); });
+  const selPick = () => { const sel = window.getSelection && window.getSelection(); if(!sel || sel.isCollapsed) return; const t = String(sel).replace(/\s+/g, " ").trim(); if(t.length < 9) return;
+    const n1 = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement), n2 = sel.focusNode && (sel.focusNode.nodeType === 1 ? sel.focusNode : sel.focusNode.parentElement), p1 = n1 && n1.closest(".vt-docp"), p2 = n2 && n2.closest(".vt-docp");
+    if(!p1 && !p2) return; const i1 = +(p1 || p2).dataset.i, i2 = +(p2 || p1).dataset.i; vtDocPick({a: Math.min(i1, i2), b: Math.max(i1, i2), text: t.slice(0, 4000)}); };
+  body.addEventListener("mouseup", () => setTimeout(selPick, 10)); body.addEventListener("touchend", () => setTimeout(selPick, 350)); document.addEventListener("selectionchange", () => { clearTimeout(vt.docSelT); vt.docSelT = setTimeout(() => { if(vt.doc && document.activeElement && body.contains(window.getSelection().anchorNode)) selPick(); }, 700); });
+  bar.querySelectorAll("[data-dact]").forEach(b => b.onclick = () => { const S = vt.doc && vt.doc.sel; if(!S) return; const part = S.text || vt.doc.paras.slice(S.a, S.b + 1).join("\n\n");
+    if(b.dataset.dact === "say") vtSay(part.slice(0, 1500)); else if(b.dataset.dact === "sum") vtDocSummary(S); else vtDocAsk(`Explain this part in detail so I really understand it: what it means, the key words, and an example if it helps.`, S); });
+  bar.querySelector(".vt-docbarx").onclick = () => vtDocPick(null);
+  const go = () => { const q = $("vt-docq").value.trim(); if(!q) return; $("vt-docq").value = ""; vtDocAsk(q, vt.doc.sel); };
+  $("vt-docgo").onclick = go; $("vt-docq").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); go(); } });
+  vtSay(`I opened ${name}. Tap any part you want me to explain or summarize, or ask me a question about it.`);
+  box.scrollIntoView({behavior: "smooth", block: "start"}); }
+function vtDocPick(S){ const D = vt.doc; if(!D) return; D.sel = S; const bar = $("vt-docbar");
+  document.querySelectorAll("#vt-docbody .vt-docp").forEach(p => p.classList.toggle("on", !!S && +p.dataset.i >= S.a && +p.dataset.i <= S.b));
+  if(!S){ bar.hidden = true; return; }
+  bar.hidden = false; $("vt-docwhat").textContent = S.text ? `“${S.text.slice(0, 60)}${S.text.length > 60 ? "…" : ""}”` : S.a === S.b ? `Paragraph ${S.a + 1}` : `Paragraphs ${S.a + 1}–${S.b + 1}`;
+  const last = document.querySelector(`#vt-docbody .vt-docp[data-i="${S.b}"]`); if(last){ last.after(bar); try { const body = $("vt-docbody"), r = bar.getBoundingClientRect(), br = body.getBoundingClientRect(); if(r.bottom > br.bottom) body.scrollTop += r.bottom - br.bottom + 8; } catch(e){} } }
+function vtDocAnswer(title, text, S, kind){ const box = $("vt-docans"), id = "vda" + Date.now(), html = esc(text).split(/\n{2,}/).map(par => /^\s*[-•]\s/m.test(par) ? `<ul>${par.split(/\n/).filter(l => l.trim()).map(l => `<li>${l.replace(/^\s*[-•]\s*/, "")}</li>`).join("")}</ul>` : `<p>${par.replace(/\n/g, "<br>")}</p>`).join("");
+  const card = document.createElement("div"); card.className = "vt-docan"; card.id = id;
+  card.innerHTML = `<div class="vt-docanh"><b>${esc(title)}</b>${S ? `<button type="button" class="vt-docjump">↩ Show in the file</button>` : ""}</div><div class="vt-docant">${html}</div>
+    <div class="vt-row"><button type="button" class="btn alt vt-sm" data-a="say">🔊 Read it</button>${kind === "explain" ? `<button type="button" class="btn alt vt-sm" data-a="simpler">🪶 Explain more simply</button><button type="button" class="btn alt vt-sm" data-a="deeper">🔍 Go deeper</button>` : ""}</div>`;
+  box.prepend(card);
+  card.querySelector('[data-a="say"]').onclick = () => vtSay(text);
+  if(S){ card.querySelector(".vt-docjump").onclick = () => { const p = document.querySelector(`#vt-docbody .vt-docp[data-i="${S.a}"]`); vtDocPick(S); if(p) p.scrollIntoView({behavior: "smooth", block: "center"}); }; }
+  const sm = card.querySelector('[data-a="simpler"]'), dp = card.querySelector('[data-a="deeper"]');
+  if(sm) sm.onclick = () => vtDocAsk("Explain that again more simply, with an everyday example.", S, text);
+  if(dp) dp.onclick = () => vtDocAsk("Go deeper: explain the details, why it works this way, and how it connects to the rest of the document.", S, text);
+  card.scrollIntoView({behavior: "smooth", block: "start"}); vtLog("bot", text); vtSay(text); }
+async function vtDocAsk(q, S, before){ const D = vt.doc; if(!D || vt.busy) return; if(!vtAI()){ const m = "Explaining a file needs the AI (on the website, log in first)."; vtDocAnswer("ℹ️ " + m, m, null); return; }
+  const part = S ? (S.text || D.paras.slice(S.a, S.b + 1).join("\n\n")) : null;
+  const ctx = S ? vtDocContext(S.a, S.b, 7000) : vtDocSample(9000);
+  const prompt = `${vtDocPrompt()}
+The student uploaded a document called "${D.name}". ${S ? `They picked this PART of it:\n"""${part.slice(0, 2500)}"""\n\nThe document around that part (numbered by paragraph):` : "Here is the document (numbered by paragraph; a long document is shown as a sample from beginning to end):"}
+${ctx}
+${before ? `\nYour last answer was:\n"""${String(before).slice(0, 1500)}"""\n` : ""}
+Student: ${q}
+Answer the student clearly and in detail${S ? ", focusing on the part they picked" : ""}. When you point to the document, say which paragraph (like "paragraph 4").`;
+  vt.busy = true; vtState(); vtLog("me", (S ? `📄 [${S.text ? "selected text" : "¶" + (S.a + 1) + (S.b > S.a ? "–" + (S.b + 1) : "")}] ` : "📄 ") + q);
+  const wait = document.createElement("p"); wait.className = "vt-docwait"; wait.textContent = "🤔 Thinking…"; $("vt-docans").prepend(wait);
+  try { const r = await sampler(prompt); const text = String(r && r.text || "").replace(/\*\*|__|^#+\s*/gm, "").trim(); if(!text) throw {code: "failed"};
+    vtDocAnswer(S ? `💡 ${S.text ? "The words you picked" : `Paragraph ${S.a + 1}${S.b > S.a ? "–" + (S.b + 1) : ""}`}` : `💬 ${q.length > 70 ? q.slice(0, 70) + "…" : q}`, text, S, "explain"); }
+  catch(e){ const m = vtAIErr(e); vtDocAnswer("⚠️ " + m, m, null); }
+  finally { wait.remove(); vt.busy = false; vtState(); } }
+// summary in the file's own words: the AI picks the key sentences, the app copies them exactly
+async function vtDocSummary(S){ const D = vt.doc; if(!D || vt.busy) return;
+  const a = S ? S.a : 0, b = S ? S.b : D.paras.length - 1, ids = []; for(let i = a; i <= b; i++) ids.push(i);
+  // numbered sentences; long files are sampled evenly so the AI sees beginning to end
+  let lines = ids.map(i => `[¶${i + 1}] ` + vtSentsOf(D.paras[i]).map((x, k) => `(${k + 1}) ${x}`).join(" ")), joined = lines.join("\n");
+  if(joined.length > 9500){ const keep = []; let len = 0; const step = Math.max(1, lines.length / Math.max(6, Math.floor(9500 / (joined.length / lines.length)))); for(let x = 0; x < lines.length; x += step){ const l = lines[Math.floor(x)]; const cut = l.length > 1400 ? l.slice(0, 1400) : l; if(len + cut.length > 9500) break; keep.push(cut); len += cut.length; } joined = keep.join("\n"); }
+  const offline = () => { // no AI: take the first sentence of the bigger paragraphs
+    return ids.filter(i => D.paras[i].length > 80).slice(0, 8).map(i => ({i, t: vtSentsOf(D.paras[i])[0]})).filter(x => x.t); };
+  let pts = null;
+  if(vtAI()){ vt.busy = true; vtState(); const wait = document.createElement("p"); wait.className = "vt-docwait"; wait.textContent = "📝 Summarizing…"; $("vt-docans").prepend(wait);
+    try { const n = S ? (b - a < 2 ? "2 to 4" : "3 to 6") : "6 to 10";
+      const j = await sampler.json(`Pick the ${n} most important sentences that together summarize ${S ? "this part of the document" : "the whole document"}, in the order they appear. Do not write any text yourself: point to each sentence with "p" (paragraph number) and "s" (sentence number). Reply with ONLY a JSON array: [{"p":1,"s":1}]\n\nDOCUMENT (paragraphs numbered [¶n], sentences numbered (n)):\n${joined}`);
+      const seen = new Set(); pts = (Array.isArray(j) ? j : []).map(x => { const i = Math.round(+x.p) - 1, k = Math.round(+x.s) - 1; if(!(i >= a && i <= b)) return null; const ss = vtSentsOf(D.paras[i]); const t = ss[Math.max(0, Math.min(ss.length - 1, k))]; if(!t || seen.has(t)) return null; seen.add(t); return {i, t}; }).filter(Boolean).sort((x, y) => x.i - y.i || 0); }
+    catch(e){ pts = null; } finally { const w = $("vt-docans").querySelector(".vt-docwait"); if(w) w.remove(); vt.busy = false; vtState(); } }
+  if(!pts || !pts.length) pts = offline();
+  if(!pts.length){ vtDocAnswer("📝 Summary", "There isn't enough text here to summarize.", S); return; }
+  const text = pts.map(x => `- ${x.t} (paragraph ${x.i + 1})`).join("\n");
+  vtDocAnswer(S ? `📝 Summary of ${S.text ? "the words you picked" : `paragraph ${a + 1}${b > a ? "–" + (b + 1) : ""}`}` : "📝 Summary of the whole file (in the file's own words)", text, S, "sum"); }
+async function vtOCRText(blob){ if(!window.Tesseract) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; s.onload = ok; s.onerror = () => no({code: "ocr"}); document.head.appendChild(s); });
+  const r = await window.Tesseract.recognize(blob, "eng"); return r && r.data && r.data.text || ""; }
+async function vtPdfPageImages(file, max, onPage){ const lib = await bkPDF(), pdf = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise, out = [];
+  for(let n = 1; n <= Math.min(pdf.numPages, max); n++){ onPage && onPage(n, pdf.numPages); const page = await pdf.getPage(n), v = page.getViewport({scale: 1}), k = Math.min(2.5, 1600 / Math.max(v.width, v.height)), vp = page.getViewport({scale: k}), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+    await page.render({canvasContext: c.getContext("2d"), viewport: vp}).promise; out.push(await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.9))); }
+  return {imgs: out, total: pdf.numPages}; }
 function vtFileSetup(){ const pickF = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; vtAddFile(f); };
   $("vt-cam").onchange = pickF; $("vt-file").onchange = pickF; $("vt-shotx").onclick = () => { $("vt-shot").hidden = true; $("vt-shotpic").innerHTML = ""; };
   const card = $("vt-in").closest(".vt-card");
