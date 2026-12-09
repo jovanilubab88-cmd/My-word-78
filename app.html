@@ -1067,7 +1067,7 @@ body.sr-full .sr-askfab{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .sr-fcf{grid-area:1/1;min-height:min(46vh,300px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:26px 20px 34px;border:4px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-wrap:anywhere;position:relative}
 .sr-fcf.front{background:linear-gradient(160deg,#fef9c3,#fde68a);color:#1b2a4a;font-size:clamp(20px,3.2vw,28px);font-weight:800;line-height:1.3}
 .sr-fcf.back{background:linear-gradient(160deg,#dcfce7,#bbf7d0);color:#14532d;font-size:clamp(18px,2.6vw,23px);font-weight:600;line-height:1.45;transform:rotateY(180deg)}
-.sr-fcf.back.long{font-size:clamp(16px,2.2vw,19px);text-align:left;line-height:1.5;justify-content:flex-start;padding-top:38px}
+.sr-fcf.back.long{font-size:clamp(16px,2.2vw,19px);text-align:left;line-height:1.5;justify-content:flex-start;padding-top:38px;white-space:pre-line}.sr-fcf.back.xlong{font-size:clamp(14.5px,2vw,17px)}
 .sr-fcf small{position:absolute;bottom:10px;left:0;right:0;font-size:13px;font-weight:700;opacity:.65}
 .sr-fcf .tag{position:absolute;top:10px;left:14px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
 .sr-fcf .st{position:absolute;top:8px;right:12px;font-size:20px}
@@ -36045,20 +36045,29 @@ function srNumbered(ids, budget){ let out = ""; const used = [];
     if(line.length > 3000){ let cut = `[¶${i + 1}] `; for(let k = 0; k < S.length; k++){ const add = `(${k + 1}) ${S[k]} `; if(cut.length + add.length > 3000) break; cut += add; } line = cut + "\n\n"; }
     if(out.length + line.length > budget) continue; out += line; used.push(i); }
   return {text: out, used}; }
-// build a card's back from the file itself: sentences s..e of paragraph p (and on into the next paragraph if asked)
+// build a card's back from the file itself: from sentence s of paragraph p to sentence e of paragraph pe,
+// then finish that paragraph and take in any list that follows, so the card holds the WHOLE answer
+function srListItem(t){ return /^\s*([•●▪◦■□➢►✓✔\-–—*]|\(?\d{1,2}[.)]|\(?[a-hA-H][.)]|\(?(i|ii|iii|iv|v|vi|vii|viii|ix|x)[.)])\s+/.test(String(t)); }
 function srCardBack(c, lo, hi){ const p = Math.round(+c.p) - 1; if(!(p >= lo && p < hi)) return null; const S = srSents(p); if(!S.length) return null;
-  let a = Math.max(1, Math.round(+c.s) || 1), b = Math.round(+c.e) || a; a = Math.min(a, S.length); b = Math.max(a, Math.min(b, S.length));
-  let out = S.slice(a - 1, b); const p2 = Math.round(+c.p2) - 1;
-  if(p2 === p + 1 && p2 < hi){ const S2 = srSents(p2), e2 = Math.max(1, Math.min(S2.length, Math.round(+c.e2) || 1)); out = out.concat(S2.slice(0, e2)); }
-  // a full answer: if it's very short, add the following sentences of the same paragraph
-  let wc = out.join(" ").split(/\s+/).length; while(wc < 30 && b < S.length && wc + S[b].split(/\s+/).length <= 160){ out.push(S[b]); b++; wc = out.join(" ").split(/\s+/).length; }
-  return {t: out.join(" "), p: p + 1}; }
+  const a = Math.min(Math.max(1, Math.round(+c.s) || 1), S.length);
+  let pe = Math.round(+(c.pe || c.p2 || c.p)) - 1; if(!(pe >= p && pe < hi && pe - p <= 12)) pe = p;
+  const out = []; for(let i = p; i <= pe; i++){ const Si = srListItem(SR.paras[i]) && (i !== p || a === 1) ? [String(SR.paras[i]).trim()] : srSents(i); out.push(...(i === p ? (Si.length === 1 ? Si : Si.slice(a - 1)) : Si)); } // whole sentences, to the end of the last paragraph
+  const wc = () => out.join(" ").split(/\s+/).length, CAP = 420;
+  // take in a list that follows (a line ending with ":" or bullet / numbered points), and anything that is clearly part of the same answer
+  let i = pe + 1, n = 0; const oneItem = srListItem(SR.paras[p]) && pe === p; // the answer is one point of a list: don't take the next points
+  while(!oneItem && i < hi && n < 20 && wc() < CAP){ const t = String(SR.paras[i] || "").trim(), prev = out.length ? out[out.length - 1] : "", introList = /[:：]\s*$/.test(prev);
+    if(!t){ i++; continue; }
+    const isItem = srListItem(t) || (introList && t.length < 260);
+    if(!(isItem || (n > 0 && srListItem(String(SR.paras[i - 1] || "")) && srListItem(t)) || introList)) break;
+    if(wc() + t.split(/\s+/).length > CAP + 60) break;
+    out.push(...(srListItem(t) ? [t] : srSents(i))); i++; n++; }
+  return {t: out.join(srListItem(out[1] || "") ? "\n" : " "), p: p + 1}; }
 async function srCardsBatch(C, s, e, k, have, round){ const S2 = srSummarize(SR.paras.slice(s, e), "detailed") || {idx: []}, sp = srSpread(s, e, 14000, (S2.idx || []).map(i => i + s), {shift: round * 0.37}), P = srNumbered(sp.used, 15000), where = C ? `the chapter "${C.title}"` : `"${SR.title}"`;
   const task = `Make ${k} study flashcards for ${where}. Each card tests ONE important idea from the passages: a key term and its meaning, a person, place or date and why it matters, a cause and its effect, a rule, process or formula, or a key question and its answer.
 "front" = a key term, name, date, or a short question using the passage's own words (at most 18 words).
-For the back, do NOT write any answer text. Instead point to the sentences in the passages that answer the front: "p" = the paragraph number, "s" = the first sentence number and "e" = the last sentence number (the sentences are numbered (1), (2), (3)… inside each paragraph). The app will copy those exact sentences onto the back of the card.
-Give a FULL, DETAILED answer: include every sentence needed to explain the idea completely, with its definition, explanation, causes, steps and examples, usually 2 to 5 sentences in a row, or the whole paragraph if it all explains the idea. If the answer continues into the very next paragraph, also give "p2" (that paragraph number) and "e2" (the last sentence to include from it).
-Spread the cards over the whole ${C ? "chapter" : "document"} from beginning to end, most important ideas first, and never repeat a card from the ALREADY MADE list. Reply with ONLY a JSON array: [{"front":"","p":0,"s":1,"e":3}]`;
+For the back, do NOT write any answer text. Instead point to the sentences in the passages that answer the front: "p" = the paragraph where the answer starts, "s" = the sentence it starts at, and "pe" = the paragraph where the answer ENDS (the same as "p" if it is all in one paragraph). Sentences are numbered (1), (2), (3)… inside each paragraph. The app copies everything from there to the end of paragraph "pe" onto the back of the card.
+The back must hold the WHOLE answer, never just part of it: the definition, the full explanation, every cause, step, type, feature and example the passages give. If the front asks for several things (for example "the three types", "the steps", "the causes"), the answer must include ALL of them, even when they continue over several paragraphs or bullet points: set "pe" to the paragraph with the last one.
+Spread the cards over the whole ${C ? "chapter" : "document"} from beginning to end, most important ideas first, and never repeat a card from the ALREADY MADE list. Reply with ONLY a JSON array: [{"front":"","p":0,"s":1,"pe":0}]`;
   const text = await srAI(task, `${have.length ? `ALREADY MADE (do not repeat):\n${have.slice(-60).map(c => "- " + c.f).join("\n")}\n\n` : ""}DOCUMENT PASSAGES (numbered by paragraph, sentences numbered inside each paragraph):\n${P.text}`, null, {json: true});
   let raw = []; try { const m = String(text).match(/\[[\s\S]*\]/); raw = m ? JSON.parse(m[0]) : []; } catch(x){ raw = [...String(text).matchAll(/\{[^{}]*\}/g)].map(m => { try { return JSON.parse(m[0]); } catch(y){ return null; } }).filter(Boolean); }
   const seen = new Set(have.map(c => c.f.toLowerCase().replace(/[^a-z0-9]/g, ""))), out = [];
@@ -36086,7 +36095,7 @@ function srCardsList(){ const F = SR.fc, D = F.deck; let ids = D.cards.map((_, i
 function srCardsShow(){ const F = SR.fc, D = F && F.deck, box = $("sr-fcbox"); if(!D || !box) return; if(!D.cards.length){ SR.fc = null; srCardsSaveDeck(); srCardsSetup(); return; }
   const ids = srCardsList(); if(!ids.includes(F.i)) F.i = ids.find(i => i >= F.i) ?? ids[0]; const pos = ids.indexOf(F.i), c = D.cards[F.i], known = D.cards.filter(x => x.k).length, n = D.cards.length;
   box.innerHTML = `<div class="sr-fch"><span>🃏 ${esc(D.title.length > 60 ? D.title.slice(0, 58) + "…" : D.title)}</span><span>Card ${pos + 1} of ${ids.length} · ✅ ${known}/${n}</span></div><div class="sr-fcbar"><i style="width:${Math.round(known / n * 100)}%"></i></div>
-    <div class="sr-fc${F.flip ? " flip" : ""}" id="sr-fccard" tabindex="0" role="button" aria-label="Flashcard. ${F.flip ? "Answer" : "Question"}: ${esc(F.flip ? c.b : c.f)}. Tap to flip."><div class="sr-fcin"><div class="sr-fcf front"><span class="tag">Question</span>${c.k ? `<span class="st" title="You know this one">✅</span>` : ""}<div>${esc(c.f)}</div><small>Tap to see the answer</small></div><div class="sr-fcf back${c.b.length > 200 ? " long" : ""}"><span class="tag">Answer</span><div>${esc(c.b)}</div><small>Tap to flip back</small></div></div></div>
+    <div class="sr-fc${F.flip ? " flip" : ""}" id="sr-fccard" tabindex="0" role="button" aria-label="Flashcard. ${F.flip ? "Answer" : "Question"}: ${esc(F.flip ? c.b : c.f)}. Tap to flip."><div class="sr-fcin"><div class="sr-fcf front"><span class="tag">Question</span>${c.k ? `<span class="st" title="You know this one">✅</span>` : ""}<div>${esc(c.f)}</div><small>Tap to see the answer</small></div><div class="sr-fcf back${c.b.length > 200 || /\n/.test(c.b) ? " long" : ""}${c.b.length > 900 ? " xlong" : ""}"><span class="tag">Answer</span><div>${esc(c.b)}</div><small>Tap to flip back</small></div></div></div>
     <div class="sr-fcrow"><button type="button" class="btn alt sr-sm" id="sr-fcprev" aria-label="Previous card">◀ Back</button><button type="button" class="btn sr-sm learn" id="sr-fclearn">🔁 Still learning</button><button type="button" class="btn sr-sm know" id="sr-fcknow">✅ I know it</button><button type="button" class="btn alt sr-sm" id="sr-fcnext" aria-label="Next card">Next ▶</button></div>
     <div class="sr-fcrow"><button type="button" class="btn alt sr-sm" id="sr-fcsay">🔊 Read it</button><button type="button" class="btn alt sr-sm" id="sr-fcshuf">🔀 Shuffle</button><button type="button" class="chip" id="sr-fconly" aria-pressed="${!!F.only}">Only cards I'm still learning</button>${c.p ? `<button type="button" class="btn alt sr-sm" id="sr-fcsee">📖 Show in book</button>` : ""}</div>
     <div class="sr-fcrow"><button type="button" class="btn alt sr-sm" id="sr-fcadd">➕ 10 more cards</button><button type="button" class="btn alt sr-sm" id="sr-fcrm">🗑️ Remove this card</button><button type="button" class="btn alt sr-sm" id="sr-fcclose">✕ Close deck</button></div><p class="sr-note" id="sr-fcmore" aria-live="polite"></p>`;
