@@ -35733,11 +35733,21 @@ function srPassages(ids, budget){ let out = "", used = []; for(const i of ids){ 
 // ---------- keep AI study text in the file's own words ----------
 // normalise for comparing (quotes, dashes, spaces, case)
 function srNorm(t){ return String(t || "").toLowerCase().replace(/[‘’ʼ`]/g, "'").replace(/[“”]/g, '"').replace(/[–—−]/g, "-").replace(/[^a-z0-9'"%$.,;:?!()\-\s]/g, " ").replace(/\s+/g, " ").trim(); }
-function srSents(i){ const t = SR.paras[i] || ""; return (t.match(/[^.!?]+(?:[.!?]+["”’)]*|$)/g) || [t]).map(x => x.trim()).filter(x => x.length > 2); }
+// some PDFs break a paragraph wherever a line wraps, in the middle of a sentence: treat those pieces as one
+function srEnds(t){ return /[.!?:;]["”’)\]]*\s*$/.test(String(t || "").trim()); }
+function srIsCont(i){ if(i <= 0) return false; const prev = String(SR.paras[i - 1] || "").trim(), t = String(SR.paras[i] || "").trim(); if(!prev || !t || srEnds(prev)) return false;
+  if(/^([•●▪◦■□➢►✓✔\-–—*]|\(?\d{1,3}[.)]|\(?[a-hA-H][.)])\s/.test(t)) return false;
+  if(prev.length < 60 && !/[,;\-–]$/.test(prev)) return false; // a heading, not a broken sentence
+  return /^[a-z(,;"“'‘]/.test(t) || /[,\-–]$|\b(and|or|but|the|a|an|of|to|in|on|with|for|such as|as|that|which|by|from|at|is|are|was|were)$/i.test(prev); }
+function srParaFull(i){ let t = String(SR.paras[i] || "").trim(), j = i + 1; while(j < SR.paras.length && j - i < 6 && srIsCont(j)){ t = t.replace(/-$/, "") + (/-$/.test(t) ? "" : " ") + String(SR.paras[j]).trim(); j++; } return t; }
+function srSents(i){ const t = SR.paras[i] || ""; let S = (t.match(/[^.!?]+(?:[.!?]+["”’)]*|$)/g) || [t]).map(x => x.trim()).filter(x => x.length > 2);
+  if(srIsCont(i)) S = S.slice(1); // its first piece is the end of the sentence before
+  if(S.length && !srEnds(t)){ let j = i + 1, last = S[S.length - 1]; while(j < SR.paras.length && j - i < 6 && srIsCont(j)){ const n = String(SR.paras[j]).trim(), first = (n.match(/^[^.!?]*(?:[.!?]+["”’)]*|$)/) || [n])[0].trim(); last = last.replace(/-$/, "") + (/-$/.test(last) ? "" : " ") + first; if(srEnds(first) || first.length < n.length) break; j++; } S[S.length - 1] = last; }
+  return S; }
 function srWords(t){ return srNorm(t).replace(/[^a-z0-9' ]/g, " ").split(" ").filter(w => w.length > 2); }
 // is this text in the file word for word? (pieces split by … may come from one sentence)
 function srIsVerbatim(t, s, e){ const parts = String(t).split(/…|\.\.\./).map(x => srNorm(x).replace(/^[\s,;:.-]+|[\s,;:-]+$/g, "")).filter(x => x.length > 3); if(!parts.length) return false;
-  for(let i = s; i < e; i++){ const P = srNorm(SR.paras[i]); if(parts.every(x => P.includes(x))) return i; } return false; }
+  for(let i = s; i < e; i++){ const P = srNorm(srParaFull(i)); if(parts.every(x => P.includes(x))) return i; } return false; }
 // find the file's sentence that best matches some text (for when the AI reworded it)
 function srBestSent(t, s, e, near){ const w = new Set(srWords(t)); if(!w.size) return null; let best = null, bs = 0;
   for(let i = s; i < e; i++){ for(const x of srSents(i)){ const xw = srWords(x); if(!xw.length) continue; let hit = 0; for(const y of new Set(xw)) if(w.has(y)) hit++;
@@ -36030,17 +36040,22 @@ function srQuizTotal(Z){ return Z.n ? (Z.dry ? Z.qs.length : Z.n) : 0; }
 // ---------- 🃏 Flashcards from a chapter ----------
 function srCardsAll(){ try { return JSON.parse(srLS("sr-cards-" + SR.id) || "{}") || {}; } catch(e){ return {}; } }
 function srCardsPut(all){ try { srLS("sr-cards-" + SR.id, Object.keys(all).length ? JSON.stringify(all) : null); } catch(e){} }
-function srCardsSaveDeck(){ const D = SR.fc && SR.fc.deck; if(!D || SR.fc.doc !== SR.id) return; const all = srCardsAll(); if(D.cards.length) all[D.key] = {title: D.title, cards: D.cards.slice(0, 200)}; else delete all[D.key]; srCardsPut(all); }
+function srCardsSaveDeck(){ const D = SR.fc && SR.fc.deck; if(!D || SR.fc.doc !== SR.id) return; const all = srCardsAll(); if(D.cards.length) all[D.key] = {title: D.title, cards: D.cards.slice(0, 200), v: D.v || 0}; else delete all[D.key]; srCardsPut(all); }
 function srCardsSetup(){ const L = srChRanges(), sel = $("sr-fcch"); sel.closest(".sr-ttsrow").hidden = !L.length; if(L.length){ if(SR.fcDoc !== SR.id){ SR.fcCh = String(srCurCh(L)); SR.fcDoc = SR.id; } srChOptions(sel, L, SR.fcCh); }
   if(!SR.fcN) SR.fcN = 10; document.querySelectorAll("[data-fcn]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.fcn === SR.fcN)));
   const open = SR.fc && SR.fc.doc === SR.id && SR.fc.deck; $("sr-fcsetup").hidden = !!open; $("sr-fcbox").hidden = !open; if(open){ srCardsShow(); return; }
   const all = srCardsAll(), keys = Object.keys(all);
   $("sr-fcdecks").innerHTML = keys.length ? `<p class="sr-note" style="text-align:left;margin-bottom:2px"><b>📚 Your saved decks</b></p>` + keys.map((k, i) => { const d = all[k], kn = d.cards.filter(c => c.k).length; return `<div class="sr-fcdeck"><b>${esc(d.title)}</b><small>${d.cards.length} card${d.cards.length === 1 ? "" : "s"} · ${kn} known</small><button type="button" class="btn sr-sm" data-fcopen="${i}">▶ Study</button><button type="button" class="btn alt sr-sm" data-fcdel="${i}" aria-label="Delete the deck ${esc(d.title)}">🗑️</button></div>`; }).join("") : "";
-  $("sr-fcdecks").querySelectorAll("[data-fcopen]").forEach(b => b.onclick = () => { const k = keys[+b.dataset.fcopen]; SR.fc = {doc: SR.id, deck: {key: k, title: all[k].title, cards: all[k].cards}, i: 0, flip: false, only: false}; srCardsSetup(); });
+  $("sr-fcdecks").querySelectorAll("[data-fcopen]").forEach(b => b.onclick = () => { const k = keys[+b.dataset.fcopen]; SR.fc = {doc: SR.id, deck: {key: k, title: all[k].title, cards: all[k].cards, v: all[k].v}, i: 0, flip: false, only: false}; if(srRepairDeck(SR.fc.deck) || SR.fc.deck.v === 3) try { srCardsSaveDeck(); } catch(e){} srCardsSetup(); });
   $("sr-fcdecks").querySelectorAll("[data-fcdel]").forEach(b => b.onclick = () => { if(b.dataset.sure){ const a2 = srCardsAll(); delete a2[keys[+b.dataset.fcdel]]; srCardsPut(a2); srCardsSetup(); srToast("Deck deleted"); } else { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; setTimeout(() => { if(b.isConnected){ delete b.dataset.sure; b.textContent = "🗑️"; } }, 3000); } }); }
 function srCardsParse(text){ let arr = []; try { const m = String(text).match(/\[[\s\S]*\]/); if(m) arr = JSON.parse(m[0]); } catch(e){ arr = [...String(text).matchAll(/\{[^{}]*\}/g)].map(m => { try { return JSON.parse(m[0]); } catch(e){ return null; } }).filter(Boolean); }
   return (Array.isArray(arr) ? arr : []).map(c => ({f: String((c && (c.front || c.q || c.term)) || "").trim().slice(0, 220), b: String((c && (c.back || c.a || c.answer || c.definition)) || "").trim().slice(0, 1500), p: Math.max(0, Math.round(+(c && c.p)) || 0), k: 0})).filter(c => c.f.length > 1 && c.b.length > 1).map(c => (c.p > SR.paras.length ? (c.p = 0, c) : c)); }
 // whole paragraphs with numbered sentences, so the AI can point at exactly which sentences answer each card
+function srRepairDeck(deck){ if(!deck || !Array.isArray(deck.cards) || deck.v >= 3 || !SR.paras || !SR.paras.length) return false; let changed = false;
+  for(const c of deck.cards){ const pi = Math.round(+c.p) - 1; if(!(pi >= 0 && pi < SR.paras.length) || !c.b) continue;
+    const unlist = t => t.replace(/^([•●▪◦■□➢►✓✔\-–—*]|\(?\d{1,3}[.)]|\(?[a-h][.)])\s+/, ""), head = unlist(srNorm(String(c.b).split(/\n/)[0])).slice(0, 45); let k = -1; for(let d = 0; d <= 2 && k < 0; d++){ for(const q of [pi - d, pi + d]){ if(q < 0 || q >= SR.paras.length || k >= 0) continue; const S = srSents(q); const f = S.findIndex(x => { const n = unlist(srNorm(x)); return n && (head.startsWith(n.slice(0, 45)) || n.startsWith(head.slice(0, 30))); }); if(f >= 0){ k = f; c.p = q + 1; } } }
+    if(k < 0) continue; const B = srCardBack({p: c.p, s: k + 1}, 0, SR.paras.length); if(B && B.t.length > String(c.b).length){ c.b = B.t; changed = true; } }
+  deck.v = 3; return changed; }
 function srNumbered(ids, budget){ let out = ""; const used = [];
   for(const i of ids){ const S = srSents(i); if(!S.length) continue; let line = `[¶${i + 1}] ` + S.map((x, k) => `(${k + 1}) ${x}`).join(" ") + "\n\n";
     if(line.length > 3000){ let cut = `[¶${i + 1}] `; for(let k = 0; k < S.length; k++){ const add = `(${k + 1}) ${S[k]} `; if(cut.length + add.length > 3000) break; cut += add; } line = cut + "\n\n"; }
@@ -36052,11 +36067,12 @@ function srListItem(t){ return /^\s*([•●▪◦■□➢►✓✔\-–—*]|\
 function srCardBack(c, lo, hi){ const p = Math.round(+c.p) - 1; if(!(p >= lo && p < hi)) return null; const S = srSents(p); if(!S.length) return null;
   const a = Math.min(Math.max(1, Math.round(+c.s) || 1), S.length);
   let pe = Math.round(+(c.pe || c.p2 || c.p)) - 1; if(!(pe >= p && pe < hi && pe - p <= 12)) pe = p;
-  const out = []; for(let i = p; i <= pe; i++){ const Si = srListItem(SR.paras[i]) && (i !== p || a === 1) ? [String(SR.paras[i]).trim()] : srSents(i); out.push(...(i === p ? (Si.length === 1 ? Si : Si.slice(a - 1)) : Si)); } // whole sentences, to the end of the last paragraph
+  const out = []; for(let i = p; i <= pe; i++){ const Si = srIsCont(i) ? [] : srListItem(SR.paras[i]) && (i !== p || a === 1) ? [srParaFull(i)] : srSents(i); out.push(...(i === p ? (Si.length === 1 ? Si : Si.slice(a - 1)) : Si)); } // whole sentences, to the end of the last paragraph
   const wc = () => out.join(" ").split(/\s+/).length, CAP = 420;
   // take in a list that follows (a line ending with ":" or bullet / numbered points), and anything that is clearly part of the same answer
   let i = pe + 1, n = 0; const oneItem = srListItem(SR.paras[p]) && pe === p; // the answer is one point of a list: don't take the next points
-  while(!oneItem && i < hi && n < 20 && wc() < CAP){ const t = String(SR.paras[i] || "").trim(), prev = out.length ? out[out.length - 1] : "", introList = /[:：]\s*$/.test(prev);
+  while(i < hi && srIsCont(i)) i++;
+  while(!oneItem && i < hi && n < 20 && wc() < CAP){ if(srIsCont(i)){ i++; continue; } const t = srParaFull(i), prev = out.length ? out[out.length - 1] : "", introList = /[:：]\s*$/.test(prev);
     if(!t){ i++; continue; }
     const isItem = srListItem(t) || (introList && t.length < 260);
     if(!(isItem || (n > 0 && srListItem(String(SR.paras[i - 1] || "")) && srListItem(t)) || introList)) break;
@@ -36090,7 +36106,7 @@ async function srCardsMake(more){ if(SR.busy || !SR.paras.length) return; const 
   if(D.cards.length === start){ const loc = srCardsOffline(s, e, want, D.cards); if(loc.length){ D.cards = D.cards.concat(loc); off = true; } }
   SR.busy = false; go.disabled = false;
   if(D.cards.length === start){ msg(err ? "😕 " + srAIFail(err) : "I couldn't find enough to make cards from in this part. Try another chapter."); return; }
-  msg(""); SR.fc = {doc: SR.id, deck: D, i: more ? start : 0, flip: false, only: false}; srCardsSaveDeck(); srCardsSetup();
+  msg(""); D.v = 3; SR.fc = {doc: SR.id, deck: D, i: more ? start : 0, flip: false, only: false}; srCardsSaveDeck(); srCardsSetup();
   srToast(off ? `Made ${D.cards.length - start} fill-in-the-blank cards (AI wasn't available)` : `🃏 ${D.cards.length - start} new card${D.cards.length - start === 1 ? "" : "s"} ready!`); }
 function srCardsList(){ const F = SR.fc, D = F.deck; let ids = D.cards.map((_, i) => i); if(F.only){ const l = ids.filter(i => !D.cards[i].k); if(l.length) ids = l; else F.only = false; } return ids; }
 function srCardsShow(){ const F = SR.fc, D = F && F.deck, box = $("sr-fcbox"); if(!D || !box) return; if(!D.cards.length){ SR.fc = null; srCardsSaveDeck(); srCardsSetup(); return; }
