@@ -38592,10 +38592,14 @@ function vtMath(s){ let h = esc(String(s || ""));
   h = h.replace(/\bsqrt\s*\(/g, "√(").replace(/\bsqrt\s+/g, "√").replace(/\*/g, "·").replace(/-&gt;/g, "→").replace(/&lt;=/g, "≤").replace(/&gt;=/g, "≥").replace(/\btheta\b/g, "θ").replace(/\bpi\b/g, "π");
   h = h.replace(/\^\(([^()]{1,40})\)/g, "<sup>$1</sup>").replace(/\^\{([^{}]{1,40})\}/g, "<sup>$1</sup>").replace(/\^(−?-?[\w.′]+)/g, "<sup>$1</sup>").replace(/_\{([^{}]{1,20})\}/g, "<sub>$1</sub>").replace(/_([A-Za-z0-9]{1,3})\b/g, "<sub>$1</sub>");
   return VTX.html(h); }
-function vtSpoken(s){ return VTX.spoken(String(s || "")).replace(/<[^>]+>/g, " ").replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1 over $2").replace(/[\\$]/g, "")
+function vtSpoken(s){ // list dashes and bullets at the start of a line are not read out; a dash is "minus" only between numbers or math letters
+  s = String(s || "").replace(/(^|\n)[ \t]*[-–—•*▪●◦]+[ \t]+/g, "$1").replace(/\s+[–—]\s+/g, ", ");
+  s = s.replace(/([^\s.!?:;,])[ \t]*\n+/g, "$1. \n"); // a short pause at the end of each line
+  s = s.replace(/(\d|\b[a-zA-Z]\b|[)\]])\s+-\s+(?=\d|[(\[]|\b[a-zA-Z]\b)/g, "$1 − ").replace(/\s-\s/g, ", ");
+  return VTX.spoken(s).replace(/<[^>]+>/g, " ").replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1 over $2").replace(/[\\$]/g, "")
   .replace(/f″\s*\(/g, "f double prime of (").replace(/f′\s*\(/g, "f prime of (").replace(/f'\s*\(/g, "f prime of (").replace(/\bd\/dx\b/g, "the derivative of").replace(/∫/g, "the integral of ")
   .replace(/\^2\b/g, " squared").replace(/\^3\b/g, " cubed").replace(/\^\(([^)]+)\)/g, " to the power $1").replace(/\^(-?[\w.]+)/g, " to the power $1").replace(/²/g, " squared").replace(/³/g, " cubed")
-  .replace(/√\(?/g, "the square root of ").replace(/\bsqrt\(/g, "the square root of (").replace(/(\d)\s*\/\s*(\d)/g, "$1 over $2").replace(/\s[·×*]\s|·/g, " times ").replace(/\s[−-]\s/g, " minus ").replace(/(^|[\s(])[−-](?=\d|x)/g, "$1negative ").replace(/\s\+\s/g, " plus ").replace(/=/g, " equals ").replace(/≈/g, " about ").replace(/±/g, " plus or minus ").replace(/→/g, " gives ")
+  .replace(/√\(?/g, "the square root of ").replace(/\bsqrt\(/g, "the square root of (").replace(/(\d)\s*\/\s*(\d)/g, "$1 over $2").replace(/\s[·×*]\s|·/g, " times ").replace(/\s−\s/g, " minus ").replace(/(^|[\s(])[−-](?=\d|x)/g, "$1negative ").replace(/\s\+\s/g, " plus ").replace(/=/g, " equals ").replace(/≈/g, " about ").replace(/±/g, " plus or minus ").replace(/→/g, " gives ")
   .replace(/π/g, " pi ").replace(/θ/g, " theta ").replace(/Δ/g, " delta ").replace(/\bm\/s\b/g, "metres per second").replace(/\bm\/s²/g, "metres per second squared").replace(/✓/g, "").replace(/\bsin\(/g, "sine of (").replace(/\bcos\(/g, "cosine of (").replace(/\btan\(/g, "tangent of (").replace(/\bln\(/g, "natural log of (").replace(/[()]/g, " ").replace(/\s+/g, " ").trim(); }
 // ---------- speaking & listening ----------
 const vtIsSpeaking = () => { try { return !!((typeof AI_AUDIO !== "undefined" && AI_AUDIO && AI_AUDIO.__speaking && !AI_AUDIO.paused) || ("speechSynthesis" in window && speechSynthesis.speaking && !speechSynthesis.paused)); } catch(e){ return false; } };
